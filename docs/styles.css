@@ -1217,8 +1217,12 @@ p code {
 /* ── Downloads ────────────────────────────────────────────────────────── */
 .download-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
+}
+
+.download-grid.download-grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .download-card {
@@ -1625,6 +1629,15 @@ p code {
   .hero-grid { gap: 28px; }
 }
 
+@media (max-width: 1080px) {
+  .download-grid.download-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dl-card-span-tablet {
+    grid-column: 1 / -1;
+  }
+}
+
 @media (max-width: 960px) {
   .hero-grid, .wb-split, .donate-shell {
     grid-template-columns: minmax(0, 1fr);
@@ -1664,10 +1677,10 @@ p code {
 }
 
 @media (max-width: 720px) {
-  .bento-grid, .download-grid, .pipeline-track {
+  .bento-grid, .download-grid, .download-grid.download-grid-3, .pipeline-track {
     grid-template-columns: minmax(0, 1fr);
   }
-  .bento-wide, .bento-full {
+  .bento-wide, .bento-full, .dl-card-span-tablet {
     grid-column: span 1;
   }
 }

@@ -1,0 +1,230 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:desktop_csharp.LinuxApp.Views"
+        x:Class="desktop_csharp.LinuxApp.MainWindow"
+        Title="HackingCube 5.0 — Security Assessment Workbench"
+        Icon="avares://HackingCube_5.0_linux/Assets/app_icon.ico"
+        Width="1360" Height="860" MinWidth="1040" MinHeight="680"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource FluidBg}">
+
+  <Grid RowDefinitions="Auto,Auto,*" Margin="14">
+    <!-- Top Brand + Target Bar -->
+    <Border Grid.Row="0" Classes="GlassPanel" Padding="14,10" Margin="0,0,0,10">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto,Auto,Auto">
+        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="0,0,14,0">
+          <Border Width="28" Height="28" CornerRadius="6" Background="{DynamicResource Accent}">
+            <TextBlock Text="&gt;_" Foreground="White" FontFamily="Monospace" FontWeight="Bold" FontSize="13"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <TextBlock Text="HACKINGCUBE" FontWeight="Bold" FontSize="15" VerticalAlignment="Center"
+                     Foreground="{DynamicResource TextPrimary}"/>
+          <Border Background="{DynamicResource ControlBg}" BorderBrush="{DynamicResource Accent}" BorderThickness="1"
+                  CornerRadius="99" Padding="7,2" VerticalAlignment="Center">
+            <TextBlock Text="v5.0" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource AccentText}"/>
+          </Border>
+        </StackPanel>
+
+        <TextBox Grid.Column="1" x:Name="UrlTextBox" Classes="CyberBox"
+                 Watermark="https://target.example.com" Text="https://" VerticalAlignment="Center"/>
+
+        <Button Grid.Column="2" x:Name="StartBtn" Content="▶  START SCAN" Classes="AccentBtn" Margin="10,0,0,0" Click="StartBtn_Click"/>
+        <Button Grid.Column="2" x:Name="StopBtn" Content="⏹  STOP SCAN" Margin="10,0,0,0" IsVisible="False"
+                Background="{DynamicResource StopBtnBg}" Foreground="White" Padding="14,7" CornerRadius="6" FontWeight="Bold"
+                BorderThickness="0" Click="StopBtn_Click"/>
+
+        <Button Grid.Column="3" Content="💾 Save" Classes="FlatBtn" Margin="8,0,0,0" Click="BtnSaveSession_Click"/>
+        <Button Grid.Column="4" Content="📂 Load" Classes="FlatBtn" Margin="6,0,0,0" Click="BtnLoadSession_Click"/>
+        <Button Grid.Column="5" Content="📄 PDF" Classes="FlatBtn" Margin="6,0,0,0" Click="BtnExportPdf_Click"/>
+        <TextBlock Grid.Column="6" x:Name="TxtRequestCount" Text="Requests: 0" VerticalAlignment="Center"
+                   Margin="12,0" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
+
+        <ToggleButton Grid.Column="7" x:Name="ThemeToggleBtn" Content="☾ Dark" Classes="FlatBtn" IsChecked="True"
+                      IsCheckedChanged="ThemeToggleBtn_Changed"/>
+      </Grid>
+    </Border>
+
+    <!-- Navigation Tabs -->
+    <Border Grid.Row="1" Classes="GlassPanel" Padding="8,6" Margin="0,0,0,10">
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <Button x:Name="NavDashboard" Content="📊  Dashboard" Classes="NavTabActive" Tag="Dashboard" Click="NavTab_Click"/>
+        <Button x:Name="NavRepeater" Content="⚡  Investigator &amp; Repeater" Classes="NavTab" Tag="Repeater" Click="NavTab_Click"/>
+        <Button x:Name="NavIntruder" Content="🚀  Intruder" Classes="NavTab" Tag="Intruder" Click="NavTab_Click"/>
+        <Button x:Name="NavProxy" Content="🛡  Intercept Proxy" Classes="NavTab" Tag="Proxy" Click="NavTab_Click"/>
+        <Button x:Name="NavNetwork" Content="🌐  Network &amp; TLS" Classes="NavTab" Tag="Network" Click="NavTab_Click"/>
+        <Button x:Name="NavCompliance" Content="📋  Compliance" Classes="NavTab" Tag="Compliance" Click="NavTab_Click"/>
+        <Button x:Name="NavConfig" Content="⚙  Config" Classes="NavTab" Tag="Config" Click="NavTab_Click"/>
+      </StackPanel>
+    </Border>
+
+    <!-- Main View Switcher -->
+    <Grid Grid.Row="2">
+      <!-- 1. Dashboard -->
+      <Grid x:Name="DashboardView" RowDefinitions="Auto,Auto,Auto,*" IsVisible="True">
+        <!-- Profile & Toggles -->
+        <Border Grid.Row="0" Classes="GlassPanel" Padding="12,8" Margin="0,0,0,10">
+          <Grid ColumnDefinitions="Auto,190,*">
+            <TextBlock Text="Scan Profile:" VerticalAlignment="Center" FontSize="12" FontWeight="Bold"
+                       Foreground="{DynamicResource TextSecondary}" Margin="0,0,8,0"/>
+            <ComboBox Grid.Column="1" x:Name="ProfileCombo" SelectedIndex="1" Width="180">
+              <ComboBoxItem Content="OWASP Top 10"/>
+              <ComboBoxItem Content="Full Scan"/>
+              <ComboBoxItem Content="Quick Recon"/>
+              <ComboBoxItem Content="Header Analysis"/>
+            </ComboBox>
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="16" Margin="18,0,0,0" VerticalAlignment="Center">
+              <CheckBox x:Name="DeepScanCb" Content="Deep Scan" IsChecked="True" Foreground="{DynamicResource TextPrimary}"/>
+              <CheckBox x:Name="CompScanCb" Content="Subdomains" IsChecked="False" Foreground="{DynamicResource TextPrimary}"/>
+              <CheckBox x:Name="DirFuzzCb" Content="Dir Fuzz (800+)" IsChecked="True" Foreground="{DynamicResource TextPrimary}"/>
+              <CheckBox x:Name="OastCb" Content="OAST / SSRF" IsChecked="True" Foreground="{DynamicResource TextPrimary}"/>
+              <CheckBox x:Name="AnonCb" Content="Anonymous UA" IsChecked="False" Foreground="{DynamicResource TextPrimary}"/>
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <!-- KPI Severity Cards + 6 Cyber Sectors -->
+        <Grid Grid.Row="1" ColumnDefinitions="*,1.15*" Margin="0,0,0,10">
+          <UniformGrid Grid.Column="0" Columns="4" Margin="0,0,10,0">
+            <Button Classes="FlatBtn" Margin="0,0,6,0" Padding="10" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                    Tag="Critical" Click="FilterSeverity_Click">
+              <StackPanel HorizontalAlignment="Center" Spacing="2">
+                <TextBlock x:Name="CritCount" Text="0" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource CriticalBrush}" HorizontalAlignment="Center"/>
+                <TextBlock Text="CRITICAL" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
+              </StackPanel>
+            </Button>
+            <Button Classes="FlatBtn" Margin="0,0,6,0" Padding="10" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                    Tag="High" Click="FilterSeverity_Click">
+              <StackPanel HorizontalAlignment="Center" Spacing="2">
+                <TextBlock x:Name="HighCount" Text="0" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource HighBrush}" HorizontalAlignment="Center"/>
+                <TextBlock Text="HIGH" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
+              </StackPanel>
+            </Button>
+            <Button Classes="FlatBtn" Margin="0,0,6,0" Padding="10" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                    Tag="Medium" Click="FilterSeverity_Click">
+              <StackPanel HorizontalAlignment="Center" Spacing="2">
+                <TextBlock x:Name="MedCount" Text="0" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource MediumBrush}" HorizontalAlignment="Center"/>
+                <TextBlock Text="MEDIUM" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
+              </StackPanel>
+            </Button>
+            <Button Classes="FlatBtn" Padding="10" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                    Tag="All" Click="FilterSeverity_Click">
+              <StackPanel HorizontalAlignment="Center" Spacing="2">
+                <TextBlock x:Name="LowCount" Text="0" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource AccentText}" HorizontalAlignment="Center"/>
+                <TextBlock Text="LOW / ALL" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
+              </StackPanel>
+            </Button>
+          </UniformGrid>
+
+          <Border Grid.Column="1" Classes="GlassPanel" Padding="10,8">
+            <UniformGrid Columns="6">
+              <Border x:Name="SecSqli" Classes="DeepPanel" Padding="6" Margin="3" CornerRadius="6">
+                <StackPanel HorizontalAlignment="Center">
+                  <TextBlock Text="SQL/NoSQL" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Center"/>
+                  <TextBlock x:Name="TxtSecSqli" Text="IDLE" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Center"/>
+                </StackPanel>
+              </Border>
+              <Border x:Name="SecXss" Classes="DeepPanel" Padding="6" Margin="3" CornerRadius="6">
+                <StackPanel HorizontalAlignment="Center">
+                  <TextBlock Text="XSS" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Center"/>
+                  <TextBlock x:Name="TxtSecXss" Text="IDLE" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Center"/>
+                </StackPanel>
+              </Border>
+              <Border x:Name="SecSsrf" Classes="DeepPanel" Padding="6" Margin="3" CornerRadius="6">
+                <StackPanel HorizontalAlignment="Center">
+                  <TextBlock Text="SSRF" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Center"/>
+                  <TextBlock x:Name="TxtSecSsrf" Text="IDLE" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Center"/>
+                </StackPanel>
+              </Border>
+              <Border x:Name="SecAuth" Classes="DeepPanel" Padding="6" Margin="3" CornerRadius="6">
+                <StackPanel HorizontalAlignment="Center">
+                  <TextBlock Text="AUTH/JWT" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Center"/>
+                  <TextBlock x:Name="TxtSecAuth" Text="IDLE" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Center"/>
+                </StackPanel>
+              </Border>
+              <Border x:Name="SecDir" Classes="DeepPanel" Padding="6" Margin="3" CornerRadius="6">
+                <StackPanel HorizontalAlignment="Center">
+                  <TextBlock Text="DIR/LFI" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Center"/>
+                  <TextBlock x:Name="TxtSecDir" Text="IDLE" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Center"/>
+                </StackPanel>
+              </Border>
+              <Border x:Name="SecHdr" Classes="DeepPanel" Padding="6" Margin="3" CornerRadius="6">
+                <StackPanel HorizontalAlignment="Center">
+                  <TextBlock Text="HEADERS" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Center"/>
+                  <TextBlock x:Name="TxtSecHdr" Text="IDLE" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Center"/>
+                </StackPanel>
+              </Border>
+            </UniformGrid>
+          </Border>
+        </Grid>
+
+        <!-- Progress Bar -->
+        <Border Grid.Row="2" Classes="GlassPanel" Padding="10,7" Margin="0,0,0,10">
+          <Grid ColumnDefinitions="*,Auto">
+            <ProgressBar x:Name="ScanProgressBar" Minimum="0" Maximum="100" Value="0" Height="8" VerticalAlignment="Center"
+                         Foreground="{DynamicResource Accent}"/>
+            <TextBlock Grid.Column="1" x:Name="StatusPhaseText" Text="Ready" FontSize="11" FontWeight="SemiBold"
+                       Foreground="{DynamicResource TextSecondary}" Margin="12,0,0,0" VerticalAlignment="Center"/>
+          </Grid>
+        </Border>
+
+        <!-- Console + Results Split -->
+        <Grid Grid.Row="3" ColumnDefinitions="*,1.15*">
+          <Border Grid.Column="0" Classes="DeepPanel" Padding="10" Margin="0,0,10,0">
+            <Grid RowDefinitions="Auto,*">
+              <TextBlock Text="LIVE SCAN TELEMETRY CONSOLE" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextMuted}" Margin="2,0,0,6"/>
+              <ListBox Grid.Row="1" x:Name="ConsoleList" Background="Transparent" BorderThickness="0">
+                <ListBox.ItemTemplate>
+                  <DataTemplate>
+                    <TextBlock Text="{Binding Text}" Foreground="{Binding ColorBrush}" FontFamily="Monospace"
+                               FontSize="11" TextWrapping="Wrap"/>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </Grid>
+          </Border>
+
+          <Border Grid.Column="1" Classes="GlassPanel" Padding="10">
+            <Grid RowDefinitions="Auto,*">
+              <Grid ColumnDefinitions="*,Auto" Margin="2,0,0,6">
+                <TextBlock x:Name="TxtResultsHeader" Text="FINDINGS (click any finding to inspect in Investigator)"
+                           FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
+                <Button Grid.Column="1" Content="Show All" Classes="FlatBtn" Padding="8,2" FontSize="10" Tag="All" Click="FilterSeverity_Click"/>
+              </Grid>
+              <ListBox Grid.Row="1" x:Name="ResultsList" Background="Transparent" BorderThickness="0"
+                       SelectionChanged="ResultsList_SelectionChanged">
+                <ListBox.ItemTemplate>
+                  <DataTemplate>
+                    <Border Padding="9,7" CornerRadius="6" Background="{DynamicResource RowBgOdd}" Margin="0,2">
+                      <Grid ColumnDefinitions="70,*,64">
+                        <Border Grid.Column="0" Background="{Binding SevBrush}" CornerRadius="4" Padding="5,2"
+                                HorizontalAlignment="Left" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding SevLabel}" Foreground="White" FontSize="10" FontWeight="Bold"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" Margin="8,0" Spacing="2">
+                          <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="SemiBold"
+                                     Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
+                          <TextBlock Text="{Binding AffectedPath}" FontSize="10"
+                                     Foreground="{DynamicResource TextMuted}" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                        <TextBlock Grid.Column="2" Text="{Binding CweId}" FontSize="10" FontFamily="Monospace"
+                                   Foreground="{DynamicResource AccentText}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </Grid>
+          </Border>
+        </Grid>
+      </Grid>
+
+      <!-- 2..7 Module Views -->
+      <views:InvestigatorView x:Name="InvestigatorView" IsVisible="False"/>
+      <views:IntruderView x:Name="IntruderView" IsVisible="False"/>
+      <views:ProxyView x:Name="ProxyView" IsVisible="False"/>
+      <views:NetworkView x:Name="NetworkView" IsVisible="False"/>
+      <views:ComplianceView x:Name="ComplianceView" IsVisible="False"/>
+      <views:ConfigView x:Name="ConfigView" IsVisible="False"/>
+    </Grid>
+  </Grid>
+</Window>

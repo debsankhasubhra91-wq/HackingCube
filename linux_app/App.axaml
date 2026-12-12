@@ -1,0 +1,112 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="desktop_csharp.LinuxApp.App"
+             RequestedThemeVariant="Dark">
+  <Application.Resources>
+    <LinearGradientBrush x:Key="FluidBg" StartPoint="0%,0%" EndPoint="100%,100%">
+      <GradientStop Color="#08101a" Offset="0"/>
+      <GradientStop Color="#182d46" Offset="0.5"/>
+      <GradientStop Color="#0c2533" Offset="1"/>
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="BgLevel1" Color="#CC0A1520"/>
+    <SolidColorBrush x:Key="BgLevel2" Color="#D80A1520"/>
+    <SolidColorBrush x:Key="BgLevel3" Color="#E5070E16"/>
+    <SolidColorBrush x:Key="PanelBg" Color="#D80A1520"/>
+    <SolidColorBrush x:Key="ControlBg" Color="#26FFFFFF"/>
+    <SolidColorBrush x:Key="ControlHover" Color="#38FFFFFF"/>
+    <SolidColorBrush x:Key="BorderEdge" Color="#30FFFFFF"/>
+    <SolidColorBrush x:Key="TextPrimary" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="TextSecondary" Color="#D0E0F0"/>
+    <SolidColorBrush x:Key="TextMuted" Color="#8899AA"/>
+    <SolidColorBrush x:Key="Accent" Color="#00a8cc"/>
+    <SolidColorBrush x:Key="AccentHover" Color="#00c4ff"/>
+    <SolidColorBrush x:Key="AccentText" Color="#00d4ff"/>
+    <SolidColorBrush x:Key="SuccessBrush" Color="#2ecc71"/>
+    <SolidColorBrush x:Key="CriticalBrush" Color="#ff3366"/>
+    <SolidColorBrush x:Key="HighBrush" Color="#ff9900"/>
+    <SolidColorBrush x:Key="MediumBrush" Color="#ffcc00"/>
+    <SolidColorBrush x:Key="LowBrush" Color="#00a8cc"/>
+    <SolidColorBrush x:Key="InfoBrush" Color="#888888"/>
+    <SolidColorBrush x:Key="StartBtnBg" Color="#1a7a42"/>
+    <SolidColorBrush x:Key="StopBtnBg" Color="#8b1a1a"/>
+    <SolidColorBrush x:Key="RowBgEven" Color="#14FFFFFF"/>
+    <SolidColorBrush x:Key="RowBgOdd" Color="#0AFFFFFF"/>
+    <SolidColorBrush x:Key="StatsPanelBg" Color="#D00d1e2d"/>
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme/>
+
+    <Style Selector="Border.GlassPanel">
+      <Setter Property="Background" Value="{DynamicResource BgLevel2}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderEdge}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="8"/>
+    </Style>
+
+    <Style Selector="Border.DeepPanel">
+      <Setter Property="Background" Value="{DynamicResource BgLevel3}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderEdge}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="8"/>
+    </Style>
+
+    <Style Selector="Button.NavTab">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="CornerRadius" Value="6"/>
+      <Setter Property="Padding" Value="13,7"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector="Button.NavTab:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource ControlHover}"/>
+    </Style>
+
+    <Style Selector="Button.NavTabActive">
+      <Setter Property="Background" Value="{DynamicResource Accent}"/>
+      <Setter Property="Foreground" Value="White"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="CornerRadius" Value="6"/>
+      <Setter Property="Padding" Value="13,7"/>
+      <Setter Property="FontWeight" Value="Bold"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+
+    <Style Selector="Button.FlatBtn">
+      <Setter Property="Background" Value="{DynamicResource ControlBg}"/>
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderEdge}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="6"/>
+      <Setter Property="Padding" Value="12,6"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+
+    <Style Selector="Button.AccentBtn">
+      <Setter Property="Background" Value="{DynamicResource Accent}"/>
+      <Setter Property="Foreground" Value="White"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="CornerRadius" Value="6"/>
+      <Setter Property="Padding" Value="14,7"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="FontWeight" Value="Bold"/>
+      <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+
+    <Style Selector="TextBox.CyberBox">
+      <Setter Property="Background" Value="{DynamicResource BgLevel3}"/>
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderEdge}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="6"/>
+      <Setter Property="Padding" Value="10,6"/>
+      <Setter Property="FontSize" Value="12"/>
+    </Style>
+  </Application.Styles>
+</Application>

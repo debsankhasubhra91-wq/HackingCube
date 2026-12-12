@@ -1,0 +1,102 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="desktop_csharp.LinuxApp.Views.IntruderView">
+  <Grid RowDefinitions="Auto,*,240">
+    <!-- Top Attack Bar -->
+    <Border Grid.Row="0" Classes="GlassPanel" Padding="12" Margin="0,0,0,10">
+      <Grid ColumnDefinitions="96,*,130,120,76,Auto,Auto">
+        <ComboBox x:Name="MethodCombo" SelectedIndex="0" Width="88">
+          <ComboBoxItem Content="GET"/>
+          <ComboBoxItem Content="POST"/>
+          <ComboBoxItem Content="PUT"/>
+          <ComboBoxItem Content="DELETE"/>
+        </ComboBox>
+        <TextBox Grid.Column="1" x:Name="UrlBox" Classes="CyberBox" Watermark="https://target.local/item?id=§1§" Margin="8,0"/>
+        <ComboBox Grid.Column="2" x:Name="AttackTypeCombo" SelectedIndex="0" Width="122" Margin="0,0,8,0">
+          <ComboBoxItem Content="Sniper"/>
+          <ComboBoxItem Content="Battering Ram"/>
+          <ComboBoxItem Content="Pitchfork"/>
+          <ComboBoxItem Content="Cluster Bomb"/>
+        </ComboBox>
+        <ComboBox Grid.Column="3" x:Name="EncodingCombo" SelectedIndex="0" Width="112" Margin="0,0,8,0">
+          <ComboBoxItem Content="No Encode"/>
+          <ComboBoxItem Content="URL Encode"/>
+          <ComboBoxItem Content="Base64"/>
+          <ComboBoxItem Content="HTML Entity"/>
+        </ComboBox>
+        <TextBox Grid.Column="4" x:Name="ThreadsBox" Classes="CyberBox" Text="10" Watermark="Threads" Margin="0,0,8,0"/>
+        <Button Grid.Column="5" x:Name="StartAttackBtn" Content="🚀 START" Classes="AccentBtn" Click="StartAttackBtn_Click"/>
+        <Button Grid.Column="6" x:Name="StopAttackBtn" Content="⏹ STOP" Classes="FlatBtn" Margin="6,0,0,0" IsEnabled="False" Click="StopAttackBtn_Click"/>
+      </Grid>
+    </Border>
+
+    <!-- Request Template + Payloads -->
+    <Grid Grid.Row="1" ColumnDefinitions="*,*" Margin="0,0,0,10">
+      <Border Grid.Column="0" Classes="DeepPanel" Padding="12" Margin="0,0,5,0">
+        <Grid RowDefinitions="Auto,*,Auto,*">
+          <Grid ColumnDefinitions="*,Auto,Auto" Margin="0,0,0,4">
+            <TextBlock Text="HEADERS (Key: Value per line, use §marker§)" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
+            <Button Grid.Column="1" Content="+ §marker§" Classes="FlatBtn" Padding="8,3" FontSize="10" Margin="0,0,4,0" Click="AddMarkerBtn_Click"/>
+            <Button Grid.Column="2" Content="Clear §" Classes="FlatBtn" Padding="8,3" FontSize="10" Click="ClearMarkersBtn_Click"/>
+          </Grid>
+          <TextBox Grid.Row="1" x:Name="HeadersBox" Classes="CyberBox" AcceptsReturn="True" TextWrapping="Wrap"
+                   Text="User-Agent: HackingCube/5.0"/>
+          <TextBlock Grid.Row="2" Text="REQUEST BODY (use §marker§)" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextMuted}" Margin="0,8,0,4"/>
+          <TextBox Grid.Row="3" x:Name="BodyBox" Classes="CyberBox" AcceptsReturn="True" TextWrapping="Wrap" FontFamily="Monospace"/>
+        </Grid>
+      </Border>
+
+      <Border Grid.Column="1" Classes="DeepPanel" Padding="12" Margin="5,0,0,0">
+        <Grid RowDefinitions="Auto,*" ColumnDefinitions="*,*">
+          <StackPanel Grid.Row="0" Grid.Column="0" Orientation="Horizontal" Spacing="6" Margin="0,0,0,6">
+            <TextBlock Text="PAYLOAD LIST 1" FontSize="10" FontWeight="Bold" VerticalAlignment="Center" Foreground="{DynamicResource AccentText}"/>
+            <Button Content="SQLi" Classes="FlatBtn" Padding="7,2" FontSize="10" Click="PresetSqlBtn_Click"/>
+            <Button Content="Auth" Classes="FlatBtn" Padding="7,2" FontSize="10" Click="PresetAuthBtn_Click"/>
+            <Button Content="File..." Classes="FlatBtn" Padding="7,2" FontSize="10" Click="LoadFile1Btn_Click"/>
+          </StackPanel>
+          <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal" Spacing="6" Margin="8,0,0,6">
+            <TextBlock Text="PAYLOAD LIST 2" FontSize="10" FontWeight="Bold" VerticalAlignment="Center" Foreground="{DynamicResource TextMuted}"/>
+            <Button Content="File..." Classes="FlatBtn" Padding="7,2" FontSize="10" Click="LoadFile2Btn_Click"/>
+          </StackPanel>
+          <TextBox Grid.Row="1" Grid.Column="0" x:Name="PayloadList1Box" Classes="CyberBox" AcceptsReturn="True"
+                   Text="' OR '1'='1&#10;admin&#10;test&#10;123456" FontFamily="Monospace" Margin="0,0,5,0"/>
+          <TextBox Grid.Row="1" Grid.Column="1" x:Name="PayloadList2Box" Classes="CyberBox" AcceptsReturn="True"
+                   Text="password&#10;admin123" FontFamily="Monospace" Margin="5,0,0,0"/>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <!-- Results + Response Preview -->
+    <Grid Grid.Row="2" ColumnDefinitions="1.15*,*">
+      <Border Grid.Column="0" Classes="GlassPanel" Padding="10" Margin="0,0,5,0">
+        <Grid RowDefinitions="Auto,*">
+          <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,6">
+            <TextBlock x:Name="ProgressStatusText" Text="Ready — wrap target parameter with §marker§" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource AccentText}"/>
+            <TextBlock Grid.Column="1" x:Name="ResultsCounterText" Text="0 requests" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+          </Grid>
+          <ListBox Grid.Row="1" x:Name="ResultsList" Background="Transparent" BorderThickness="0"
+                   SelectionChanged="ResultsList_SelectionChanged">
+            <ListBox.ItemTemplate>
+              <DataTemplate>
+                <Grid ColumnDefinitions="44,*,62,74,64" Margin="0,2">
+                  <TextBlock Grid.Column="0" Text="{Binding RequestId}" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                  <TextBlock Grid.Column="1" Text="{Binding Payload}" FontSize="11" FontFamily="Monospace" Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
+                  <TextBlock Grid.Column="2" Text="{Binding StatusCode}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource AccentText}"/>
+                  <TextBlock Grid.Column="3" Text="{Binding ResponseLength}" FontSize="11" Foreground="{DynamicResource TextSecondary}"/>
+                  <TextBlock Grid.Column="4" Text="{Binding ResponseTimeMs}" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Grid>
+      </Border>
+
+      <Border Grid.Column="1" Classes="DeepPanel" Padding="10" Margin="5,0,0,0">
+        <Grid RowDefinitions="Auto,*">
+          <TextBlock Text="SELECTED RESPONSE PREVIEW" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
+          <TextBox Grid.Row="1" x:Name="ResponsePreviewBox" Classes="CyberBox" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" FontFamily="Monospace"/>
+        </Grid>
+      </Border>
+    </Grid>
+  </Grid>
+</UserControl>

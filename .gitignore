@@ -6,6 +6,8 @@ publish_linux_temp/
 publish_win_temp/
 HackingCube_5.0.exe
 linux_cli/HackingCube_5.0_linux
+linux_app/HackingCube_5.0_linux_gui
+publish_linux_gui_temp/
 *.exe
 *.dll
 *.pdb

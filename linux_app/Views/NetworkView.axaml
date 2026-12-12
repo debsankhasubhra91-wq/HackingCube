@@ -1,0 +1,56 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="desktop_csharp.LinuxApp.Views.NetworkView">
+  <Grid RowDefinitions="Auto,*">
+    <!-- Top CIDR Subnet & TLS Controls -->
+    <Border Grid.Row="0" Classes="GlassPanel" Padding="12" Margin="0,0,0,10">
+      <Grid RowDefinitions="Auto,Auto">
+        <Grid Grid.Row="0" ColumnDefinitions="230,*,84,Auto,Auto">
+          <TextBox x:Name="CidrBox" Classes="CyberBox" Text="127.0.0.1/32" Watermark="192.168.1.0/24"/>
+          <TextBox Grid.Column="1" x:Name="PortsBox" Classes="CyberBox" Text="22,80,443,3000,8080,8443" Watermark="Ports" Margin="8,0"/>
+          <TextBox Grid.Column="2" x:Name="ConcurrencyBox" Classes="CyberBox" Text="30" Watermark="Threads" Margin="0,0,8,0"/>
+          <Button Grid.Column="3" x:Name="StartScanBtn" Content="🌐  SCAN SUBNET" Classes="AccentBtn" Click="StartScanBtn_Click"/>
+          <Button Grid.Column="4" x:Name="StopScanBtn" Content="⏹  STOP" Classes="FlatBtn" Margin="6,0,0,0" IsEnabled="False" Click="StopScanBtn_Click"/>
+        </Grid>
+
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" Margin="0,10,0,0">
+          <TextBox x:Name="AuditUrlBox" Classes="CyberBox" Watermark="https://example.com (for SSL/TLS Cipher &amp; Security Headers Audit)"/>
+          <Button Grid.Column="1" x:Name="BtnAuditTlsHeaders" Content="🔒  AUDIT SSL/TLS &amp; HEADERS" Classes="FlatBtn" Margin="8,0,0,0" Click="BtnAuditTlsHeaders_Click"/>
+          <TextBlock Grid.Column="2" x:Name="StatusLabel" Text="Ready" VerticalAlignment="Center" Margin="12,0,0,0" FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+        </Grid>
+      </Grid>
+    </Border>
+
+    <!-- Hosts List & Inspector -->
+    <Grid Grid.Row="1" ColumnDefinitions="380,*">
+      <Border Grid.Column="0" Classes="DeepPanel" Padding="10" Margin="0,0,10,0">
+        <Grid RowDefinitions="Auto,*">
+          <TextBlock x:Name="HostCountText" Text="0 live host(s) discovered" FontSize="11" FontWeight="Bold"
+                     Foreground="{DynamicResource AccentText}" Margin="2,0,0,8"/>
+          <ListBox Grid.Row="1" x:Name="HostsList" Background="Transparent" BorderThickness="0"
+                   SelectionChanged="HostsList_SelectionChanged">
+            <ListBox.ItemTemplate>
+              <DataTemplate>
+                <Border Padding="8,7" CornerRadius="6" Background="{DynamicResource RowBgOdd}" Margin="0,2">
+                  <StackPanel Spacing="2">
+                    <TextBlock Text="{Binding IpAddress}" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource TextPrimary}"/>
+                    <TextBlock Text="{Binding OpenPortsString}" FontSize="10" Foreground="{DynamicResource SuccessBrush}" TextTrimming="CharacterEllipsis"/>
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Grid>
+      </Border>
+
+      <Border Grid.Column="1" Classes="GlassPanel" Padding="14">
+        <Grid RowDefinitions="Auto,*">
+          <TextBlock x:Name="InspectorTitle" Text="SELECT A HOST OR RUN SSL/TLS HEADER AUDIT" FontSize="12" FontWeight="Bold"
+                     Foreground="{DynamicResource AccentText}" Margin="0,0,0,8"/>
+          <TextBox Grid.Row="1" x:Name="InspectorDetailsBox" Classes="CyberBox" IsReadOnly="True" AcceptsReturn="True"
+                   TextWrapping="Wrap" FontFamily="Monospace"/>
+        </Grid>
+      </Border>
+    </Grid>
+  </Grid>
+</UserControl>

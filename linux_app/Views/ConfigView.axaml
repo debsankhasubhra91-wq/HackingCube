@@ -1,0 +1,43 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="desktop_csharp.LinuxApp.Views.ConfigView">
+  <ScrollViewer>
+    <Border Classes="GlassPanel" Padding="24" MaxWidth="760" HorizontalAlignment="Left">
+      <StackPanel Spacing="14">
+        <TextBlock Text="ENGINE &amp; NETWORK CONFIGURATION" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource AccentText}"/>
+
+        <Grid ColumnDefinitions="*,*">
+          <StackPanel Grid.Column="0" Spacing="4" Margin="0,0,10,0">
+            <TextBlock Text="Max Concurrent Requests (1-200)" FontSize="11" Foreground="{DynamicResource TextSecondary}"/>
+            <TextBox x:Name="MaxThreadsBox" Classes="CyberBox"/>
+          </StackPanel>
+          <StackPanel Grid.Column="1" Spacing="4" Margin="10,0,0,0">
+            <TextBlock Text="Request Delay (ms)" FontSize="11" Foreground="{DynamicResource TextSecondary}"/>
+            <TextBox x:Name="DelayBox" Classes="CyberBox"/>
+          </StackPanel>
+        </Grid>
+
+        <StackPanel Spacing="4">
+          <TextBlock Text="Global Custom Headers (Key: Value per line, e.g. Authorization: Bearer ...)" FontSize="11" Foreground="{DynamicResource TextSecondary}"/>
+          <TextBox x:Name="GlobalHeadersBox" Classes="CyberBox" Height="90" AcceptsReturn="True" TextWrapping="Wrap" FontFamily="Monospace"/>
+        </StackPanel>
+
+        <StackPanel Spacing="4">
+          <TextBlock Text="Global Cookies (Cookie header string)" FontSize="11" Foreground="{DynamicResource TextSecondary}"/>
+          <TextBox x:Name="GlobalCookiesBox" Classes="CyberBox" FontFamily="Monospace"/>
+        </StackPanel>
+
+        <StackPanel Spacing="4">
+          <TextBlock Text="Custom Directory Fuzzing Wordlist (.txt)" FontSize="11" Foreground="{DynamicResource TextSecondary}"/>
+          <Grid ColumnDefinitions="*,Auto,Auto">
+            <TextBox x:Name="TxtWordlistPath" Classes="CyberBox" Watermark="Optional path to wordlist.txt"/>
+            <Button Grid.Column="1" Content="Browse..." Classes="FlatBtn" Margin="8,0,0,0" Click="BtnBrowseWordlist_Click"/>
+            <Button Grid.Column="2" Content="Clear" Classes="FlatBtn" Margin="6,0,0,0" Click="BtnClearWordlist_Click"/>
+          </Grid>
+        </StackPanel>
+
+        <Button Content="💾  Save Configuration" Classes="AccentBtn" HorizontalAlignment="Left" Click="BtnSave_Click"/>
+      </StackPanel>
+    </Border>
+  </ScrollViewer>
+</UserControl>

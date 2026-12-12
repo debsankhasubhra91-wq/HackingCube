@@ -1,0 +1,49 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="desktop_csharp.LinuxApp.Views.ComplianceView">
+  <Grid RowDefinitions="Auto,Auto,*">
+    <Border Grid.Row="0" Classes="GlassPanel" Padding="14,10" Margin="0,0,0,10">
+      <Grid ColumnDefinitions="*,Auto,Auto">
+        <StackPanel>
+          <TextBlock x:Name="TxtOverallScore" Text="COMPLIANCE SCORECARD — Grade A+ (100%)" FontSize="15" FontWeight="Bold"
+                     Foreground="{DynamicResource AccentText}"/>
+          <TextBlock x:Name="TxtTargetSummary" Text="Evaluated against PCI-DSS v4.0, HIPAA, OWASP Top 10, CIS, ISO 27001, and SOC 2 Type II."
+                     FontSize="11" Foreground="{DynamicResource TextMuted}"/>
+        </StackPanel>
+        <Button Grid.Column="1" Content="↻ Re-evaluate" Classes="FlatBtn" Margin="0,0,8,0" Click="BtnReevaluate_Click"/>
+        <Button Grid.Column="2" Content="📄 Export Compliance PDF" Classes="AccentBtn" Click="BtnExportPdf_Click"/>
+      </Grid>
+    </Border>
+
+    <UniformGrid Grid.Row="1" Columns="3" Margin="0,0,0,10" x:Name="CardsGrid"/>
+
+    <Border Grid.Row="2" Classes="DeepPanel" Padding="12">
+      <Grid RowDefinitions="Auto,*">
+        <TextBlock Text="REQUIREMENTS &amp; REMEDIATION BREAKDOWN" FontSize="11" FontWeight="Bold"
+                   Foreground="{DynamicResource TextMuted}" Margin="2,0,0,8"/>
+        <ListBox Grid.Row="1" x:Name="ReqsList" Background="Transparent" BorderThickness="0">
+          <ListBox.ItemTemplate>
+            <DataTemplate>
+              <Border Padding="10,8" CornerRadius="6" Background="{DynamicResource RowBgOdd}" Margin="0,3">
+                <Grid ColumnDefinitions="150,90,*">
+                  <StackPanel Grid.Column="0">
+                    <TextBlock Text="{Binding Standard}" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource AccentText}"/>
+                    <TextBlock Text="{Binding SectionId}" FontSize="10" Foreground="{DynamicResource TextMuted}"/>
+                  </StackPanel>
+                  <Border Grid.Column="1" Background="{Binding StatusBrush}" CornerRadius="4" Padding="6,3"
+                          HorizontalAlignment="Left" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding StatusText}" Foreground="White" FontSize="10" FontWeight="Bold"/>
+                  </Border>
+                  <StackPanel Grid.Column="2" Margin="10,0,0,0" Spacing="2">
+                    <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                    <TextBlock Text="{Binding FindingsSummary}" FontSize="11" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"/>
+                  </StackPanel>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Grid>
+    </Border>
+  </Grid>
+</UserControl>

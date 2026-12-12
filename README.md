@@ -25,10 +25,16 @@ Download pre-built binaries from **GitHub Releases** (never paywalled):
 | Platform | Binary | Size | SHA-256 |
 | --- | --- | --- | --- |
 | Windows x64 (GUI + CLI) | `HackingCube_5.0.exe` | 24,753,422 bytes | `4098EDE7E1DBD3D9F7263E69A24759CA32ECB4A96128B44980921B64A613140B` |
-| Linux x64 (Standalone CLI) | `HackingCube_5.0_linux` | 74,437,200 bytes | `321D18D2482E3725B0E123DCFBF15D96E839600A17064A2E9A3B96F99896F496` |
+| Linux x64 (Desktop GUI + CLI) | `HackingCube_5.0_linux_gui` | 96,242,873 bytes | `E756B586FAB3370447C18837B3508A361945390429344CA6367A0FBBCDF814D0` |
+| Linux x64 (Headless CLI) | `HackingCube_5.0_linux` | 74,437,200 bytes | `321D18D2482E3725B0E123DCFBF15D96E839600A17064A2E9A3B96F99896F496` |
 
 ### Linux Quick Start
 ```bash
+# Desktop Graphical App (opens full Burp-style UI; pass --cli to run in terminal)
+chmod +x HackingCube_5.0_linux_gui
+./HackingCube_5.0_linux_gui
+
+# Headless Terminal CLI (servers / SSH / CI-CD)
 chmod +x HackingCube_5.0_linux
 ./HackingCube_5.0_linux --target https://example.com --profile full --deep-scan --output-sarif out.sarif --output-pdf report.pdf
 ```
@@ -38,7 +44,10 @@ chmod +x HackingCube_5.0_linux
 # Windows GUI + CLI (.NET 8 SDK on Windows)
 dotnet publish desktop_csharp/desktop_csharp.csproj -c Release -r win-x64 --self-contained false /p:PublishSingleFile=true
 
-# Linux x64 Standalone CLI
+# Linux x64 Desktop GUI + CLI (Avalonia UI)
+dotnet publish linux_app/linux_app.csproj -c Release -r linux-x64 --self-contained true /p:PublishSingleFile=true /p:IncludeNativeLibrariesForSelfExtract=true
+
+# Linux x64 Lightweight Terminal CLI
 dotnet publish linux_cli/linux_cli.csproj -c Release -r linux-x64 --self-contained true /p:PublishSingleFile=true /p:IncludeNativeLibrariesForSelfExtract=true
 ```
 

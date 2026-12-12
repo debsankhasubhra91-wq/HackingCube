@@ -1,0 +1,149 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="desktop_csharp.LinuxApp.Views.InvestigatorView">
+  <Grid RowDefinitions="Auto,*">
+    <!-- Top sub-tab bar: Findings Inspector vs Manual HTTP Repeater -->
+    <Border Grid.Row="0" Classes="GlassPanel" Padding="10,8" Margin="0,0,0,10">
+      <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+        <Button x:Name="BtnTabFindings" Content="🔍  FINDINGS INVESTIGATOR" Classes="NavTabActive" Click="BtnTabFindings_Click"/>
+        <Button Grid.Column="1" x:Name="BtnTabRepeater" Content="⚡  HTTP REPEATER" Classes="NavTab" Margin="8,0,0,0" Click="BtnTabRepeater_Click"/>
+        <TextBlock Grid.Column="3" x:Name="TxtFindingsCount" Text="0 Findings" VerticalAlignment="Center"
+                   FontWeight="Bold" Foreground="{DynamicResource AccentText}" FontSize="12"/>
+      </Grid>
+    </Border>
+
+    <!-- Panel 1: Findings Investigator -->
+    <Grid Grid.Row="1" x:Name="FindingsPanel" ColumnDefinitions="360,*" IsVisible="True">
+      <Border Grid.Column="0" Classes="DeepPanel" Padding="10" Margin="0,0,10,0">
+        <Grid RowDefinitions="Auto,*">
+          <TextBlock Text="DISCOVERED VULNERABILITIES" FontSize="11" FontWeight="Bold"
+                     Foreground="{DynamicResource TextMuted}" Margin="2,0,0,8"/>
+          <ListBox Grid.Row="1" x:Name="FindingsList" Background="Transparent" BorderThickness="0"
+                   SelectionChanged="FindingsList_SelectionChanged">
+            <ListBox.ItemTemplate>
+              <DataTemplate>
+                <Border Padding="8,7" CornerRadius="6" Background="{DynamicResource RowBgOdd}" Margin="0,2">
+                  <Grid ColumnDefinitions="68,*">
+                    <Border Grid.Column="0" Background="{Binding SevBrush}" CornerRadius="4" Padding="4,2"
+                            VerticalAlignment="Center" HorizontalAlignment="Left">
+                      <TextBlock Text="{Binding SevLabel}" Foreground="White" FontSize="10" FontWeight="Bold"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="8,0,0,0" Spacing="2">
+                      <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="SemiBold"
+                                 Foreground="{DynamicResource TextPrimary}" TextTrimming="CharacterEllipsis"/>
+                      <TextBlock Text="{Binding AffectedPath}" FontSize="10"
+                                 Foreground="{DynamicResource TextMuted}" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </Grid>
+      </Border>
+
+      <Border Grid.Column="1" Classes="GlassPanel" Padding="16">
+        <Grid>
+          <TextBlock x:Name="TxtPlaceholder" Text="Run a scan on Dashboard or click a finding on the left to inspect evidence, PoC, and remediation."
+                     VerticalAlignment="Center" HorizontalAlignment="Center" TextWrapping="Wrap"
+                     Foreground="{DynamicResource TextMuted}" FontSize="13"/>
+
+          <ScrollViewer x:Name="DetailPanel" IsVisible="False">
+            <StackPanel Spacing="12">
+              <StackPanel Spacing="4">
+                <TextBlock x:Name="TxtDetailTitle" FontSize="17" FontWeight="Bold" TextWrapping="Wrap"
+                           Foreground="{DynamicResource TextPrimary}"/>
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                  <TextBlock x:Name="TxtDetailSeverity" FontWeight="Bold" FontSize="12"/>
+                  <TextBlock x:Name="TxtDetailCvss" Foreground="{DynamicResource TextSecondary}" FontSize="12"/>
+                  <TextBlock x:Name="TxtDetailCwe" Foreground="{DynamicResource AccentText}" FontSize="12"/>
+                  <TextBlock x:Name="TxtDetailConfidence" Foreground="{DynamicResource SuccessBrush}" FontSize="12"/>
+                </StackPanel>
+              </StackPanel>
+
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Content="⚡ Send to Repeater" Classes="AccentBtn" Click="BtnSendToRepeater_Click"/>
+                <Button Content="🚀 Send to Intruder" Classes="FlatBtn" Click="BtnSendToIntruder_Click"/>
+              </StackPanel>
+
+              <Border Classes="DeepPanel" Padding="12">
+                <StackPanel Spacing="4">
+                  <TextBlock Text="ENDPOINT &amp; PARAMETER" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
+                  <SelectableTextBlock x:Name="TxtDetailPath" FontFamily="Monospace" FontSize="12" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource AccentText}"/>
+                </StackPanel>
+              </Border>
+
+              <Border Classes="DeepPanel" Padding="12">
+                <StackPanel Spacing="4">
+                  <TextBlock Text="EVIDENCE" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
+                  <SelectableTextBlock x:Name="TxtDetailEvidence" FontFamily="Monospace" FontSize="11" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TextSecondary}"/>
+                </StackPanel>
+              </Border>
+
+              <Border Classes="DeepPanel" Padding="12">
+                <StackPanel Spacing="4">
+                  <TextBlock Text="DESCRIPTION &amp; REMEDIATION" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
+                  <SelectableTextBlock x:Name="TxtDetailDesc" FontSize="12" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TextSecondary}"/>
+                  <SelectableTextBlock x:Name="TxtDetailRemediation" FontSize="12" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource SuccessBrush}" Margin="0,6,0,0"/>
+                </StackPanel>
+              </Border>
+
+              <Border Classes="DeepPanel" Padding="12">
+                <StackPanel Spacing="4">
+                  <TextBlock Text="REPRODUCIBLE CURL / HTTP POC" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
+                  <SelectableTextBlock x:Name="TxtDetailPoc" FontFamily="Monospace" FontSize="11" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TextPrimary}"/>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <!-- Panel 2: Manual HTTP Repeater -->
+    <Grid Grid.Row="1" x:Name="RepeaterPanel" RowDefinitions="Auto,*" IsVisible="False">
+      <Border Grid.Row="0" Classes="GlassPanel" Padding="12" Margin="0,0,0,10">
+        <Grid ColumnDefinitions="110,*,Auto">
+          <ComboBox x:Name="RepMethodCombo" SelectedIndex="0" Width="100">
+            <ComboBoxItem Content="GET"/>
+            <ComboBoxItem Content="POST"/>
+            <ComboBoxItem Content="PUT"/>
+            <ComboBoxItem Content="DELETE"/>
+            <ComboBoxItem Content="PATCH"/>
+            <ComboBoxItem Content="OPTIONS"/>
+          </ComboBox>
+          <TextBox Grid.Column="1" x:Name="RepUrlBox" Classes="CyberBox" Watermark="https://target.local/api/endpoint" Margin="8,0"/>
+          <Button Grid.Column="2" x:Name="BtnSendRepeater" Content="▶  SEND REQUEST" Classes="AccentBtn" Click="BtnSendRepeater_Click"/>
+        </Grid>
+      </Border>
+
+      <Grid Grid.Row="1" ColumnDefinitions="*,*">
+        <Border Grid.Column="0" Classes="DeepPanel" Padding="12" Margin="0,0,5,0">
+          <Grid RowDefinitions="Auto,120,Auto,*">
+            <TextBlock Text="REQUEST HEADERS (Key: Value per line)" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextMuted}" Margin="0,0,0,4"/>
+            <TextBox Grid.Row="1" x:Name="RepHeadersBox" Classes="CyberBox" AcceptsReturn="True" TextWrapping="Wrap"
+                     Text="User-Agent: HackingCube/5.0&#10;Accept: */*"/>
+            <TextBlock Grid.Row="2" Text="REQUEST BODY" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextMuted}" Margin="0,10,0,4"/>
+            <TextBox Grid.Row="3" x:Name="RepBodyBox" Classes="CyberBox" AcceptsReturn="True" TextWrapping="Wrap" FontFamily="Monospace"/>
+          </Grid>
+        </Border>
+
+        <Border Grid.Column="1" Classes="DeepPanel" Padding="12" Margin="5,0,0,0">
+          <Grid RowDefinitions="Auto,*">
+            <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,6">
+              <TextBlock Text="RESPONSE INSPECTOR" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextMuted}"/>
+              <TextBlock Grid.Column="1" x:Name="TxtRepStatus" Text="Ready" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource AccentText}"/>
+            </Grid>
+            <TextBox Grid.Row="1" x:Name="RepResponseBox" Classes="CyberBox" IsReadOnly="True" AcceptsReturn="True"
+                     TextWrapping="Wrap" FontFamily="Monospace"/>
+          </Grid>
+        </Border>
+      </Grid>
+    </Grid>
+  </Grid>
+</UserControl>
