@@ -193,6 +193,7 @@ p code {
   background: var(--code-bg);
   border: 1px solid var(--code-border);
   color: var(--cyan);
+  white-space: nowrap;
 }
 
 .text-cyan {
@@ -1262,7 +1263,8 @@ p code {
 
 .download-card h3 {
   font-family: var(--font-mono);
-  font-size: 1.3rem;
+  font-size: clamp(1rem, 2.2vw, 1.18rem);
+  overflow-wrap: anywhere;
   margin: 0;
 }
 
