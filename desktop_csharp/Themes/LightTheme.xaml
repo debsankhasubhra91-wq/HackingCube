@@ -1,0 +1,69 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Backgrounds -->
+    <LinearGradientBrush x:Key="FluidBg" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#e0f2fe" Offset="0"/>
+        <GradientStop Color="#bae6fd" Offset="0.5"/>
+        <GradientStop Color="#e0e7ff" Offset="1"/>
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="FluidBlob1" Color="#600ea5e9" />
+    <SolidColorBrush x:Key="FluidBlob2" Color="#50e11d48" />
+    <SolidColorBrush x:Key="FluidBlob3" Color="#4016a34a" />
+    <Color x:Key="FluidBlob1Color">#600ea5e9</Color>
+    <Color x:Key="FluidBlob2Color">#50e11d48</Color>
+    <Color x:Key="FluidBlob3Color">#4016a34a</Color>
+    <Color x:Key="ShadowColor">#4064748B</Color>
+
+    <SolidColorBrush x:Key="BgLevel1" Color="#CCf0f7ff" /> <!-- Window Content Area: solid light blue-white -->
+    <SolidColorBrush x:Key="BgLevel2" Color="#EEfafcff" /> <!-- Main Panels: near-opaque cool white -->
+    <SolidColorBrush x:Key="BgLevel3" Color="#F5f1f5ff" /> <!-- Deep Panels / Console: almost solid -->
+    <SolidColorBrush x:Key="PanelBg" Color="#EEfafcff" />
+    
+    <!-- Borders & Overlays -->
+    <SolidColorBrush x:Key="BorderBrush" Color="#30000000" /> <!-- Glass edge -->
+    <SolidColorBrush x:Key="ControlHover" Color="#15000000" />
+    <SolidColorBrush x:Key="ControlBg" Color="#E8f0f7ff" /> <!-- Input bg: solid light blue-tinted white -->
+    <SolidColorBrush x:Key="OverlayHover" Color="#15000000" />
+    <SolidColorBrush x:Key="OverlayActive" Color="#800284c7" />
+    <SolidColorBrush x:Key="ThumbBg" Color="#94a3b8" />
+    
+    <!-- Text -->
+    <SolidColorBrush x:Key="TextPrimary" Color="#0f172a" />
+    <SolidColorBrush x:Key="TextSecondary" Color="#334155" />
+    <SolidColorBrush x:Key="TextMuted" Color="#475569" />
+    
+    <!-- Accents -->
+    <SolidColorBrush x:Key="Accent" Color="#0ea5e9" />
+    <SolidColorBrush x:Key="AccentHover" Color="#0284c7" />
+    <SolidColorBrush x:Key="AccentText" Color="#0284c7" />
+    <SolidColorBrush x:Key="AccentTextHover" Color="White" />
+    
+    <!-- Table Rows -->
+    <SolidColorBrush x:Key="RowBgEven" Color="#dbeafe" /> <!-- Light blue row -->
+    <SolidColorBrush x:Key="RowBgOdd"  Color="#eff6ff" /> <!-- Lighter blue row -->
+    <SolidColorBrush x:Key="RowHover"  Color="#bfdbfe" /> <!-- Hover: medium blue -->
+
+    <!-- Status Colors -->
+    <SolidColorBrush x:Key="SuccessBrush" Color="#16a34a" />
+    <SolidColorBrush x:Key="CriticalBrush" Color="#e11d48" />
+    <SolidColorBrush x:Key="HighBrush" Color="#ea580c" />
+    <SolidColorBrush x:Key="MediumBrush" Color="#ca8a04" />
+    <SolidColorBrush x:Key="MediumTextBrush" Color="#ffffff" />
+    <SolidColorBrush x:Key="LowBrush" Color="#0ea5e9" />
+    <SolidColorBrush x:Key="InfoBrush" Color="#64748b" />
+
+    <!-- Button Specific -->
+    <SolidColorBrush x:Key="StartBtnBg"   Color="#16a34a" /> <!-- Solid green -->
+    <SolidColorBrush x:Key="StartBtnHover" Color="#15803d" />
+    <SolidColorBrush x:Key="StopBtnBg"    Color="#dc2626" /> <!-- Solid red -->
+    <SolidColorBrush x:Key="StopBtnHover" Color="#b91c1c" />
+    
+    <!-- Dashboard Stats Panel -->
+    <SolidColorBrush x:Key="StatsPanelBg" Color="#EEe0f2fe" /> <!-- Solid light sky tint -->
+
+    <!-- ScrollBar Colors -->
+    <SolidColorBrush x:Key="ScrollBarThumb" Color="#40000000" />
+    <SolidColorBrush x:Key="ScrollBarThumbHover" Color="#70000000" />
+    <SolidColorBrush x:Key="ScrollBarBg" Color="Transparent" />
+</ResourceDictionary>

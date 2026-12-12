@@ -1,0 +1,755 @@
+================================================================================
+          HACKINGCUBE 4.0 — COMPREHENSIVE SYSTEM & FEATURE MANUAL
+================================================================================
+ Author: Sankha Subhra Deb
+ Department: Department of Computer Applications, ICFAI University Tripura
+ Target Application: HackingCube 4.0 Single-File Executable (HackingCube_4.0.exe)
+ Document Version: 4.0-Production
+================================================================================
+
+--------------------------------------------------------------------------------
+TABLE OF CONTENTS
+--------------------------------------------------------------------------------
+ 1. INTRODUCTION & ARCHITECTURE OVERVIEW
+ 2. THE MAIN DASHBOARD & SCAN PIPELINE
+ 3. SCAN CONFIGURATION OPTIONS & ENGINE TOGGLES
+ 4. AUTOMATED VULNERABILITY SCANNER (DAST MODULES WITH EXAMPLES)
+ 5. ACTIVE RECONNAISSANCE & CRAWLING SUITE
+ 6. ADVANCED DEFENSE: ANTI-HONEYPOT & FALSE POSITIVE ELIMINATOR
+ 7. MANUAL WEB TESTING TOOLS:
+    7.1 INTERCEPTING PROXY
+    7.2 PAYLOAD REPEATER
+    7.3 AUTOMATED INTRUDER & PARAMETER FUZZER
+ 8. NETWORK INFRASTRUCTURE & CIDR SUBNET AUDITOR
+ 9. REGULATORY COMPLIANCE ENGINE (PCI-DSS, HIPAA, OWASP, CIS)
+ 10. DEVSECOPS HEADLESS CLI & CI/CD PIPELINE INTEGRATION
+ 11. TELEMETRY-ASSISTED IAST SENSOR BRIDGE (ACUSENSOR ALTERNATIVE)
+ 12. REPORTING, THEMING & CONFIGURATION
+
+
+================================================================================
+1. INTRODUCTION & ARCHITECTURE OVERVIEW
+================================================================================
+HackingCube 4.0 is an enterprise-grade, all-in-one Web Application Security Scanner,
+Network Infrastructure Auditor, and Manual Penetration Testing Framework.
+
+Unlike traditional automated scanners that blindly throw hundreds of payloads and
+produce overwhelming numbers of false positives, HackingCube combines:
+ 1. Active DAST (Dynamic Application Security Testing) across 15+ vulnerability classes.
+ 2. Dual-Layer False Positive Elimination with behavioral Control-Probe Verification.
+ 3. Pre-Scan 8-Stage Deception & Honeypot Detection.
+ 4. Manual Web Hacking Tools (Intercepting Proxy, Payload Repeater, Automated Intruder).
+ 5. Infrastructure & CIDR Subnet Sweeper (Nessus equivalent).
+ 6. Regulatory Compliance Audit Scorecards (PCI-DSS v4.0, HIPAA, OWASP Top 10, CIS).
+ 7. DevSecOps Headless Automation CLI with SARIF 2.1.0 export for CI/CD pipelines.
+ 8. Server-Side IAST Telemetry Bridge (AcuSensor equivalent) providing file & line proof.
+
+Built entirely on modern .NET 8 / C# 12 and packaged into a single standalone 24.6 MB
+Windows executable (HackingCube_4.0.exe), the tool requires zero external installers,
+zero Python dependencies, and zero database setup.
+
+
+================================================================================
+2. THE MAIN DASHBOARD & SCAN PIPELINE
+================================================================================
+When you open HackingCube 4.0, you are presented with the primary Dashboard:
+
+A. Target URL Input Bar:
+   - Accepts any domain or URL format (e.g., "example.com", "http://target.local", 
+     or "https://app.example.com/portal").
+   - Automatically normalizes the URL to secure HTTPS if no protocol is given.
+   - Automatically parses the base host and sets default In-Scope boundaries so the
+     crawler never wanders off-target to external third-party sites like Google or Twitter.
+
+B. The 6-Stage Automated Scan Pipeline:
+   When you click "START SCAN", the engine executes through these 6 distinct phases:
+   
+   Phase 1: Initializing & Target Reachability
+     - Validates network connectivity and server responsiveness.
+     - Performs 8-phase behavioral analysis to detect deceptive Honeypots.
+   
+   Phase 2: Crawling & Discovery
+     - Multi-threaded BFS crawler harvests all visible and hidden links.
+     - Static JavaScript parser unpacks API routes from bundled JS scripts.
+     - Optional Headless Chromium browser navigates Single-Page Applications (React/Vue).
+     - Fingerprints web server, programming languages, and backend frameworks.
+   
+   Phase 3: Parallel Vulnerability Scanning
+     - Dispatches 11+ vulnerability scanning engines simultaneously.
+     - Each engine runs against discovered parameters using bounded asynchronous worker pools.
+   
+   Phase 4: Deep Fuzzing & Out-of-Band (OAST)
+     - Probes 800+ sensitive paths (.git, .env, backups, admin portals).
+     - Hunts leaked archive dumps, databases, and configuration files.
+     - Injects out-of-band payloads and listens for blind network callbacks.
+   
+   Phase 5: Network Infrastructure & Cryptographic Audit
+     - Connects over SSL/TLS: negotiates cipher suites and flags deprecated protocols.
+     - Scores HTTP defensive security headers (CSP, HSTS, X-Frame-Options) out of 100.
+   
+   Phase 6: Dual-Layer Verification & Reporting
+     - Sends harmless control probes to eliminate false alarms and lying honeypots.
+     - Deduplicates results, calculates CVSS 3.1 scores, and generates the final dashboard.
+
+C. Live Visualization HUD:
+   - Real-Time Console: Color-coded live stream (RED for Critical, ORANGE for High,
+     CYAN for Info, GREEN for Success, WHITE for Audits).
+   - Rolling-Window Time Estimator: Dynamically computes remaining scan time based
+     on real-time network latency, not a fake progress bar.
+   - Severity Donut Chart & Distribution Bar: Visual breakdown of discovered flaws.
+   - Interactive Findings Table: Filter by Critical, High, Medium, or Low.
+   - Vulnerability Detail Drawer: Clicking any finding displays its full Description,
+     CVSS Score, CWE-ID, Exact Affected URL/Parameter, Remediation Advice, and the
+     raw HTTP Proof-of-Concept Evidence.
+
+
+================================================================================
+3. SCAN CONFIGURATION OPTIONS & ENGINE TOGGLES
+================================================================================
+On the Dashboard and the "Config" tab, you can fine-tune every aspect of the engine:
+
+1. Scan Profiles:
+   - OWASP Top 10 (Default): Balances speed and depth; focuses on critical web flaws.
+   - Full Scan: Exhaustive scanning including port checks, subdomain discovery, and deep fuzzing.
+   - Quick Recon: Rapid passive discovery, technology fingerprinting, and header audit (<30s).
+   - Header Analysis: Lightweight check of SSL/TLS and HTTP defensive headers.
+
+2. Deep Scan Toggle:
+   - When enabled, turns on mathematical SSTI fuzzing, header injection, and port scanning.
+
+3. Comprehensive Mode:
+   - Enables multi-threaded subdomain discovery and cloud takeover verification.
+
+4. Headless Crawling (Microsoft WebView2):
+   - Uses a hidden Chromium browser instance to render client-side JavaScript. Essential
+     for modern Single Page Applications (React, Angular, Next.js, Vue) where standard
+     HTML scrapers find zero links. Also executes DOM-based XSS client-side.
+
+5. Anonymous Mode:
+   - Randomizes the User-Agent on every single HTTP request from a pool of modern browser
+     strings (Chrome, Safari, Firefox, Edge) to blend in with legitimate user traffic.
+
+6. Directory Fuzzing:
+   - Probes 800+ high-risk paths including hidden admin consoles, Git metadata, and Swagger docs.
+
+7. OAST (Out-of-Band Application Security Testing):
+   - Starts an internal HTTP callback listener to catch blind SSRF and XXE pings.
+
+8. Timing & Performance Sliders:
+   - Max Concurrent Requests (Default: 10, range: 1 to 50): Controls parallelism.
+   - Request Delay (Jitter): Adds random millisecond pauses between requests to defeat
+     rate-limiting WAFs.
+   - Timeout (Ms): Network socket timeout per request (default: 15,000ms).
+
+
+================================================================================
+4. AUTOMATED VULNERABILITY SCANNER (DAST MODULES WITH EXAMPLES)
+================================================================================
+HackingCube 4.0 detects the following vulnerability classes with built-in proof:
+
+1. SQL Injection (SQLi) [CWE-89 | CVSS 9.8]:
+   - How it works: Tests URL parameters and form fields using Error-based, Boolean-based,
+     and UNION-based payloads.
+   - Example Payloads:
+       ' OR '1'='1
+       ' UNION SELECT NULL, NULL--
+       ' AND SLEEP(5)--
+   - Detection: Scans response bodies for database syntax errors across MySQL, PostgreSQL,
+     Oracle, SQLite, MSSQL, and Sybase. Every detected flaw is verified using a benign
+     control probe to guarantee the server is not a honeypot fabricating errors.
+
+2. Cross-Site Scripting (XSS) — Reflected [CWE-79 | CVSS 7.5]:
+   - How it works: Injects benign script and HTML vector markers into inputs and checks
+     if they are reflected unencoded into the response DOM.
+   - Example Payloads:
+       <script>alert(1)</script>
+       "><svg/onload=alert(1)>
+       javascript:alert(1)
+
+3. DOM-Based Cross-Site Scripting (Headless) [CWE-79 | CVSS 9.8]:
+   - How it works: Passes payloads into URLs inside the headless WebView2 browser. If the
+     client-side JavaScript consumes the payload via dangerous sinks like `innerHTML` or
+     `eval()` and executes the script, HackingCube catches the DOM alert event natively.
+   - Example Vector:
+       https://target.com/search#<img src=x onerror=alert(1)>
+
+4. Local File Inclusion (LFI) & Path Traversal [CWE-22 | CVSS 7.5]:
+   - How it works: Probes file-handling parameters with relative directory traversal
+     sequences and operating system sensitive paths.
+   - Example Payloads:
+       ../../../../etc/passwd
+       ..\..\..\..\windows\win.ini
+       /proc/self/environ
+   - Detection: Inspects the response for root account signatures (`root:x:0:0` or `[extensions]`).
+
+5. Remote Command Injection (RCE) [CWE-78 | CVSS 9.8]:
+   - How it works: Injects shell metacharacters (`|`, `;`, `&`, backticks) into system-bound
+     parameters.
+   - Example Payloads:
+       ; cat /etc/passwd;
+       | id
+       & whoami
+   - Detection: Verifies command output by checking for Unix credentials (`uid=`, `gid=`)
+     or Windows user identity tokens.
+
+6. Server-Side Template Injection (SSTI) [CWE-1336 | CVSS 9.8]:
+   - How it works: Injects mathematical expressions into template parameters.
+   - Example Payloads:
+       {{7*7}}
+       ${7*7}
+       <%= 7*7 %>
+   - Detection: If the backend evaluates the expression and returns `49` in the HTML body,
+     SSTI is confirmed across Jinja2, Twig, Freemarker, or Ruby ERB engines.
+
+7. Server-Side Request Forgery (SSRF) & OAST [CWE-918 | CVSS 9.8]:
+   - How it works: Replaces URL parameters with HackingCube's local OAST callback endpoint.
+   - Example Injected URL:
+       https://target.com/fetch?url=http://127.0.0.1:8088/callback/probe123
+   - Detection: When the target server makes an outbound HTTP connection to HackingCube's
+     OAST listener, the blind SSRF is confirmed with 100% confidence.
+
+8. Open URL Redirection [CWE-601 | CVSS 6.1]:
+   - How it works: Fuzzes navigation parameters (`redirect`, `url`, `next`, `return`, `dest`)
+     with external test domains.
+   - Example:
+       https://target.com/login?redirect=https://evil-hkcube-test.com
+   - Detection: Checks if the server returns a 301/302 response with a `Location:` header
+     pointing to the untrusted domain.
+
+9. Cross-Origin Resource Sharing (CORS) Misconfiguration [CWE-942 | CVSS 7.5 - 9.1]:
+   - How it works: Sends an HTTP request with an untrusted origin header:
+       Origin: https://evil.com
+   - Detection: If the server reflects `Access-Control-Allow-Origin: https://evil.com` and
+     includes `Access-Control-Allow-Credentials: true`, any attacker can steal authenticated
+     user sessions via browser scripts.
+
+10. HTTP Method Tampering & Verb Tampering [CWE-284 | CVSS 7.5]:
+    - How it works: Tests restricted endpoints that usually return 401/403 with alternate
+      HTTP verbs: `PUT`, `DELETE`, `PATCH`, and `OPTIONS`.
+    - Detection: Identifies broken access controls where an endpoint blocks `GET` but allows
+      data modification via unvalidated `PUT` or `DELETE` methods.
+
+11. Broken Authentication & Session Security [CWE-614 | CWE-1004 | CVSS 5.3]:
+    - How it works: Inspects all `Set-Cookie` response headers across the application.
+    - Detection: Flags session cookies missing the `HttpOnly` flag (vulnerable to XSS theft),
+      missing the `Secure` flag (sent in cleartext over HTTP), or missing `SameSite` flags.
+      Also runs Shannon Entropy mathematical checks on session tokens to detect predictable IDs.
+
+12. Cross-Site Request Forgery (CSRF) [CWE-352 | CVSS 6.5]:
+    - How it works: Parses all HTML `<form>` elements across crawled pages.
+    - Detection: Flags sensitive POST forms (password change, user update) that lack hidden
+      anti-CSRF synchronizer tokens.
+
+13. Leaked Secrets & Sensitive Credentials Hunter [CWE-798 | CVSS 7.5]:
+    - How it works: Uses multi-pattern regex engines to inspect HTML sources and JS bundles.
+    - Detection: Automatically harvests exposed:
+        - AWS Access Keys (`AKIA[0-9A-Z]{16}`)
+        - JSON Web Tokens (JWT) (`eyJ...`)
+        - Stripe Secret API Keys (`sk_live_...`)
+        - GitHub Personal Access Tokens (`ghp_...`)
+        - Google API Keys (`AIzaSy...`)
+        - Slack Webhook URLs
+
+14. Subdomain Takeover [CWE-284 | CVSS 8.6]:
+    - How it works: Resolves CNAME DNS records for all discovered subdomains.
+    - Detection: Matches unlinked CNAMEs against known cloud provider error signatures:
+        - GitHub Pages: "There isn't a GitHub Pages site here"
+        - Heroku: "herokucdn.com/error-pages/no-such-app.html"
+        - AWS S3: "NoSuchBucket"
+
+15. Sensitive Directory & Backup Hunter [CWE-538 | CVSS 7.5]:
+    - How it works: High-speed dictionary fuzzing targeting 800+ exposed resources:
+        - Source control: `/.git/config`, `/.git/HEAD`, `/.svn/entries`
+        - Configuration: `/.env`, `/.env.production`, `/web.config`, `/wp-config.php`
+        - Administrative: `/phpmyadmin/`, `/actuator/health`, `/swagger-ui.html`
+        - Database dumps: `/backup.sql`, `/dump.sql`, `/database.sql`
+        - Compressed archives: `/site.zip`, `/backup.tar.gz`, `/backup.rar`
+
+
+================================================================================
+5. ACTIVE RECONNAISSANCE & CRAWLING SUITE
+================================================================================
+HackingCube provides an exhaustive pre-attack mapping system:
+
+1. BFS Web Crawler:
+   - Traverses target pages up to configurable depth (default: 5 levels).
+   - Extracts URLs from `href="..."`, `<form action="...">`, and `<script src="...">`.
+   - Normalizes relative links, strips fragment hashes (`#`), and respects domain scope.
+
+2. Static JavaScript Bundle Endpoint Extractor:
+   - Downloads all `.js` files referenced by the target.
+   - Runs static regex analysis across minified bundles to discover internal, undocumented
+     REST API routes (e.g., `/api/v2/users/delete`, `/internal/admin/stats`).
+   - Automatically appends discovered endpoints to the active vulnerability scan queue.
+
+3. Technology Fingerprinting:
+   - Passively examines HTTP response headers (`Server:`, `X-Powered-By:`, `X-AspNet-Version:`).
+   - Analyzes HTML `<meta name="generator">` tags and script paths.
+   - Identifies web servers (Nginx, Apache, IIS, Caddy), CMS platforms (WordPress, Joomla,
+     Drupal), and backend frameworks (Laravel, Django, Spring Boot, Express, ASP.NET).
+
+4. Multi-Threaded TCP Port Scanner:
+   - Rapid parallel TCP connect scan across common web and infrastructure ports:
+     `21, 22, 23, 25, 80, 110, 139, 443, 445, 1433, 3306, 3389, 5432, 6379, 8080, 8443`.
+   - Identifies open services supporting the target domain.
+
+5. Subdomain Enumerator:
+   - Brute-forces hostnames using standard prefixes (`api`, `dev`, `admin`, `vpn`, `test`, `app`).
+   - Supports loading custom wordlists via the Config page.
+
+
+================================================================================
+6. ADVANCED DEFENSE: ANTI-HONEYPOT & FALSE POSITIVE ELIMINATOR
+================================================================================
+Traditional vulnerability scanners fail completely when scanning Deception Systems
+and Honeypots (e.g., Glastopf, Snare, Cowrie). Honeypots intentionally reply with fake
+200 OK responses or fabricated SQL errors for every request, generating hundreds of
+fake vulnerabilities and wasting days of analyst time.
+
+HackingCube solves this through a dedicated two-tiered verification system:
+
+Tier 1: Pre-Scan 8-Phase Deception Analysis (HoneypotDetector.cs)
+Before any scanning begins, HackingCube subjects the target to 8 behavioral tests:
+  • Test 1 (Phantom Path): Sends requests to random nonsense URLs (e.g., `/hkcube_phantom_9f8a`).
+    A real web server returns 404 Not Found. If the server returns 200 OK, suspicion increases.
+  • Test 2 (Response Consistency): Checks if random non-existent paths return identical bodies.
+  • Test 3 (Echo Chamber): Sends a harmless UUID token. If the server reflects it disguised
+    as a vulnerability, deception is flagged.
+  • Test 4 (SQL Control Probe): Sends a safe alphanumeric string (`hkcube_safe_token`).
+    If the server fabricates a database syntax error for a safe string, it is lying.
+  • Test 5 (Header Fingerprint): Scans HTTP response headers for known honeypot signatures
+    (Glastopf, Snare, Tanner, Dionaea, OpenCanary, Cowrie).
+  • Test 6 (Method Uniformity): Tests `PUT`, `DELETE`, and `PATCH`. Scripted honeypots
+    often lazily return 200 OK for all methods.
+  • Test 7 (Timing Variance): Measures response intervals. Scripted traps have unnaturally
+    static millisecond timings, while tar-pits delay connections indefinitely.
+  • Test 8 (DNS Consistency): Flags local loopbacks or honeypot appliance IP ranges.
+
+Scoring & Penalty:
+  - Suspicion Score: 0 to 100.
+  - If a Honeypot is confirmed (Score >= 50), HackingCube logs a prominent warning and
+    applies a confidence penalty, suppressing fake findings from cluttering your dashboard.
+
+Tier 2: Per-Finding Control-Probe Verification (FindingVerifier.cs)
+Even on real websites, web application firewalls or custom error pages can trigger false
+alarms. For every single vulnerability discovered, HackingCube dispatches a "Control Probe":
+  - Example (SQL Injection):
+      Attack probe: `/user?id=1' OR '1'='1`  --> Server returns error.
+      Control probe: `/user?id=1HKCUBEsafeToken` --> Safe alphanumeric string.
+      Verification:
+        - Real SQL flaw: Error occurs ONLY on the attack probe; control probe succeeds.
+        - False positive: Server returns the same error on BOTH probes --> DISCARDED!
+  - Example (LFI):
+      Attack probe: `/page?file=../../../../etc/passwd`
+      Control probe: `/page?file=hkcube_safe_file_9182`
+      Verification: If both return the same file content, it is a false alarm --> DISCARDED!
+
+
+================================================================================
+7. MANUAL WEB TESTING TOOLS
+================================================================================
+HackingCube 4.0 provides a full suite of manual testing utilities directly in the app:
+
+--------------------------------------------------------------------------------
+7.1 INTERCEPTING PROXY (Proxy tab)
+--------------------------------------------------------------------------------
+Acts as a local man-in-the-middle proxy between your browser and the web.
+
+How to Use:
+1. Open the "Proxy" tab in HackingCube.
+2. Click "START PROXY (127.0.0.1:8081)".
+3. Configure your browser (Firefox, Chrome, or Windows Settings):
+   - Proxy Host: `127.0.0.1`
+   - Proxy Port: `8081`
+4. In your browser, navigate to any website.
+5. In HackingCube:
+   - When "Intercept Requests" is checked, the incoming HTTP request is paused.
+   - The raw HTTP request appears in the editor.
+   - You can edit any parameter, header, or body in real time.
+   - Click "FORWARD" to send the modified request to the server.
+   - Click "DROP" to terminate the connection.
+
+--------------------------------------------------------------------------------
+7.2 PAYLOAD REPEATER (Repeater tab)
+--------------------------------------------------------------------------------
+Craft, tweak, and resend individual HTTP requests repeatedly to test server behavior.
+
+How to Use:
+1. Open the "Repeater" tab.
+2. Select your HTTP Method: `GET`, `POST`, `PUT`, `DELETE`, `HEAD`, `OPTIONS`, `PATCH`.
+3. Enter the Target URL: e.g., `https://example.com/api/v1/user`.
+4. Enter Custom Headers (one per line):
+     Authorization: Bearer my_test_token
+     Content-Type: application/json
+5. Enter Request Body (for POST/PUT):
+     {"userId": 105, "role": "admin"}
+6. Click "SEND REQUEST".
+7. Live Response Pane displays:
+     - HTTP Status Code (Color-coded: Green 200, Orange 401/403, Red 500).
+     - Response Round-Trip Time in milliseconds.
+     - Formatted HTTP Response Headers.
+     - Full Response HTML/JSON Body.
+8. One-Click Handoff: Click the "TO INTRUDER" button to send the exact request into the
+   automated parameter fuzzer.
+
+--------------------------------------------------------------------------------
+7.3 AUTOMATED INTRUDER & PARAMETER FUZZER (Intruder tab)
+--------------------------------------------------------------------------------
+Automates dictionary brute-forcing, credential stuffing, and parameter mutation.
+
+How to Use:
+1. Open the "Intruder" tab (or click "TO INTRUDER" from Repeater).
+2. Set Up Position Markers (`§`):
+   - In the URL, Headers, or Body box, highlight the value you want to test.
+   - Click "+ ADD § MARKER".
+   - Example URL: `https://example.com/login?user=§admin§`
+   - Example Body: `{"username": "admin", "password": "§pass123§"}`
+   - Click "CLEAR ALL §" to wipe all markers.
+
+3. Choose Attack Type:
+   • Sniper (1 list, 1-by-1): Tests each marker sequentially using List 1, leaving
+     other markers at default values. Best for parameter fuzzing and IDOR testing.
+   • Battering Ram (1 list, all markers): Injects the same word into all markers
+     simultaneously. Best for testing password confirmation fields.
+   • Pitchfork (2 lists, parallel): Injects row 1 of List 1 into Marker 1, and row 1
+     of List 2 into Marker 2. Best for paired username:token testing.
+   • Cluster Bomb (2 lists, combinations): Tests every permutation of List 1 and
+     List 2 ($N \times M$). Best for full username/password credential brute-forcing.
+
+4. Load Wordlists & Presets:
+   - Paste dictionary items into "PAYLOAD LIST 1" and "PAYLOAD LIST 2".
+   - Or click "SQLi PRESET" or "AUTH PRESET" for instant built-in test dictionaries.
+   - Adjust "THREADS" (default: 15; supports up to 50 concurrent sockets).
+
+5. Click "START ATTACK":
+   - Real-Time Results Table shows: Request #, Payload, Status Code, Content Length,
+     Response Time (ms), and Response Snippet.
+   - Look for Outliers: If 99 requests return length 1,200 bytes, but one returns 4,500 bytes,
+     that outlier is your successful exploit!
+   - Click any result row to view the full response headers and body in the Inspector.
+
+
+================================================================================
+8. NETWORK INFRASTRUCTURE & CIDR SUBNET AUDITOR (Network Map tab)
+================================================================================
+Nessus-style multi-host network discovery and service auditing.
+
+How to Use:
+1. Open the "Network Map" tab.
+2. Enter a Target CIDR or Range:
+   - Class C Subnet: `192.168.1.0/24` (scans all 254 hosts).
+   - Small Subnet: `10.0.0.1/28` (scans 14 hosts).
+   - IP Range: `192.168.1.1-192.168.1.50`.
+   - Single Host: `127.0.0.1` or `192.168.1.10`.
+3. Enter Audit Ports (comma-separated):
+   `21, 22, 23, 25, 80, 110, 139, 443, 445, 1433, 3306, 3389, 5432, 6379, 8080, 8443`
+4. Set Concurrency (default: 30 threads).
+5. Click "START SUBNET AUDIT":
+   - Stage 1: Asynchronous parallel liveness probe identifies active hosts.
+   - Stage 2: Reverse DNS lookup resolves hostnames.
+   - Stage 3: Probes target ports and grabs service banners (e.g., SSH-2.0, HTTP headers,
+     FTP greetings, MySQL handshake packets).
+6. Discovered Hosts Table shows: IP Address, Hostname, Latency, Open Ports, and Services.
+7. Click any host to inspect full banner text.
+8. One-Click Web Audit: Click "LAUNCH WEB SCAN ON THIS HOST" to send the discovered IP
+   directly into the primary vulnerability scanner.
+
+
+================================================================================
+9. REGULATORY COMPLIANCE ENGINE (Compliance tab)
+================================================================================
+Translates technical vulnerability findings into executive compliance scorecards.
+
+Audited Frameworks:
+1. PCI-DSS v4.0 (Payment Card Industry Data Security Standard):
+   - Req 6.5.1: Injection Flaws (SQLi, Command Injection, LFI) -> Automatic FAIL.
+   - Req 6.5.7: Cross-Site Scripting (XSS) Mitigation -> Automatic FAIL.
+   - Req 4.1.2: Strong Cryptography in Transit (TLS 1.2+, HSTS, valid certificates).
+   - Req 8.2.1: Authentication & Session Integrity (Cookie flags, credential guards).
+
+2. HIPAA Security Rule (45 CFR Part 164 - Healthcare Information):
+   - § 164.312(e)(1) Transmission Security: End-to-end encryption of ePHI in transit.
+   - § 164.312(a)(1) Access Control: Unique user ID, API authorization, CORS lockdown.
+   - § 164.312(c)(1) Integrity Controls: Anti-tampering, CSRF prevention, input validation.
+
+3. OWASP Top 10 (2021) Mapping:
+   - A01: Broken Access Control (CORS, Method Tampering, Open Redirect)
+   - A02: Cryptographic Failures (Exposed Secrets)
+   - A03: Injection (SQLi, XSS, RCE, LFI)
+   - A05: Security Misconfiguration
+   - A07: Identification and Authentication Failures
+   - A10: Server-Side Request Forgery (SSRF)
+
+4. CIS Benchmarks v8:
+   - Control 3: Data Protection (Zero leaked tokens, API keys, or private keys).
+   - Control 4: Secure Configuration (Defensive headers: CSP, X-Frame-Options, MIME).
+
+Scoring:
+- Calculates Pass / Conditional Pass / Fail status per requirement.
+- Produces an Overall Compliance Score (0-100%) and Letter Grade (A+, A, B, C, D, F).
+- Accessible via the "Compliance" tab or automatically embedded in exported PDF reports.
+
+
+================================================================================
+10. DEVSECOPS HEADLESS CLI & CI/CD PIPELINE INTEGRATION
+================================================================================
+Run HackingCube in automated developer pipelines (GitHub Actions, GitLab CI, Azure DevOps,
+Jenkins, or Docker containers) without rendering the WPF desktop interface.
+
+Command Syntax:
+  HackingCube_4.0.exe --cli --target <URL> [options]
+
+CLI Flags:
+  --target, -t <url>          Target URL to audit (Required).
+  --profile, -p <name>        Profile: quick, owasp, comprehensive (Default: owasp).
+  --fail-on <severity>        Fail exit code on: critical, high, medium, low (Default: high).
+  --deep-scan                 Enable port scan, template injection, and deep fuzzing.
+  --comprehensive             Enable subdomain discovery and takeover checks.
+  --output-json <path>        Export all active findings to a structured JSON file.
+  --output-sarif <path>       Export to OASIS SARIF 2.1.0 format (GitHub Code Scanning).
+  --output-pdf <path>         Export an executive PDF vulnerability audit report.
+  --timeout <sec>             Network socket timeout in seconds (Default: 15).
+
+Deterministic Exit Codes:
+  • Exit Code 0: PASS — Scan clean; no vulnerabilities at or above `--fail-on` threshold.
+  • Exit Code 1: FAIL — Policy violation; detected vulnerabilities matching `--fail-on`.
+  • Exit Code 2: ERROR — Target unreachable, invalid arguments, or network fatal error.
+
+Example GitHub Actions Workflow (.github/workflows/security.yml):
+  --------------------------------------------------------------------------
+  name: Security Scan
+  on: [push, pull_request]
+  jobs:
+    dast_scan:
+      runs-on: windows-latest
+      steps:
+        - name: Run HackingCube DAST
+          run: |
+            D:\HackingCube\HackingCube_4.0.exe --cli `
+              --target https://staging.myapp.com `
+              --profile owasp `
+              --fail-on high `
+              --output-sarif results.sarif
+        - name: Upload SARIF to GitHub Security Tab
+          uses: github/codeql-action/upload-sarif@v3
+          with:
+            sarif_file: results.sarif
+  --------------------------------------------------------------------------
+
+
+================================================================================
+11. TELEMETRY-ASSISTED IAST SENSOR BRIDGE (ACUSENSOR ALTERNATIVE)
+================================================================================
+Interactive Application Security Testing (IAST) bridges the gap between outside-in
+scanning and inside-out code execution:
+
+How it Works:
+1. When HackingCube scans a target with OAST enabled, it activates an embedded IAST
+   telemetry listener on:
+     http://127.0.0.1:8088/iast/telemetry
+2. HackingCube tags outbound test requests with probe identifiers:
+     X-HackingCube-Probe: <UniqueGUID>
+3. In your staging or local development environment, include one of HackingCube's
+   lightweight sensor files:
+     - PHP Sensor: D:\HackingCube\desktop_csharp\Resources\Sensors\hkcube_sensor.php
+     - Node.js Sensor: D:\HackingCube\desktop_csharp\Resources\Sensors\hkcube_middleware.js
+4. When a payload reaches an internal database query (PDO, MySQL) or system call (eval, exec),
+   the sensor captures the exact source file, line number, and stack trace, transmitting
+   them back to HackingCube.
+5. In HackingCube's report, findings are upgraded to 100% Confidence and annotated:
+   "[★ IAST VERIFIED: /var/www/html/login.php Line 42] Query: SELECT * FROM users..."
+
+
+================================================================================
+12. REPORTING, THEMING & CONFIGURATION
+================================================================================
+A. Executive PDF Report Generation:
+   - Click "EXPORT PDF REPORT" on the Dashboard.
+   - Generates a styled, publication-ready PDF audit containing:
+       • Executive Summary with Severity Matrix.
+       • Technology Stack Fingerprint.
+       • SSL/TLS Cryptographic and Header Audit Breakdown.
+       • Complete Vulnerability Table with CVSS 3.1 scores, CWE IDs, and Remediation.
+       • Deception & Honeypot Analysis Statement.
+
+B. Visual Theming:
+   - Toggle switch in the top-right header switches between:
+       • Dark Cyber Theme (High-contrast obsidian, cyan accents, neon alerts).
+       • Light Clean Theme (Crisp white background for client presentations).
+
+C. Global Configuration Page (Config tab):
+   - Set custom wordlist paths for directory and subdomain brute-forcing.
+   - Configure global upstream HTTP proxies.
+   - Adjust anonymous User-Agent lists.
+   - Review version branding, build date, and author credits.
+
+================================================================================
+                        END OF DOCUMENTATION MANUAL
+================================================================================
+
+================================================================================
+  HACKINGCUBE 5.0 � NEW FEATURES GUIDE
+================================================================================
+
+What's new in version 5.0 compared to 4.0:
+
+------------------------------------------------------------------------------
+1. STORED XSS DETECTION (Vulnerability Scanner)
+------------------------------------------------------------------------------
+HackingCube now detects stored (persistent) Cross-Site Scripting, which is
+more dangerous than reflected XSS because the malicious script is saved in
+the database and served to every user who visits the page.
+
+HOW IT WORKS:
+  Pass 1: A unique invisible marker is injected into all discovered form
+          parameters via GET and POST requests.
+  Pass 2: All pages are crawled again. If the marker appears in any page
+          response, the payload was stored � confirmed Stored XSS.
+
+WHERE TO SEE IT: In the Investigator page findings list after a scan.
+EXAMPLE FINDING: "Stored XSS � Persistent Payload Found" (Critical, CVSS 9.0)
+
+------------------------------------------------------------------------------
+2. ROBOTS.TXT & SITEMAP.XML URL SEEDING (Recon Engine)
+------------------------------------------------------------------------------
+Before starting the BFS crawl, HackingCube now reads the target's robots.txt
+and sitemap.xml to discover URLs that the website itself has listed.
+
+WHY IT MATTERS: Many important admin panels are listed in robots.txt as
+"Disallow: /admin/" � these are now automatically added to the crawl queue.
+Sitemap XML files often contain hundreds of product/article URLs.
+
+EXAMPLE LOG OUTPUT:
+  INFO:  robots.txt/sitemap seeded 47 additional URL(s).
+
+------------------------------------------------------------------------------
+3. CUSTOM WORDLIST FOR DIRECTORY FUZZING (Config Page)
+------------------------------------------------------------------------------
+In addition to the built-in 800+ path dictionary, you can now load your own
+custom wordlist text file.
+
+HOW TO USE:
+  1. Go to Config tab ? find the "Custom Wordlist File" row
+  2. Click "Browse..." and select any .txt file
+  3. Format: one path per line (e.g. /admin, /api/v2). Lines starting with #
+     are treated as comments and ignored.
+  4. Your custom paths are MERGED with the built-in list (no replacements).
+
+------------------------------------------------------------------------------
+4. ISO 27001 & SOC 2 TYPE II COMPLIANCE (Compliance Page)
+------------------------------------------------------------------------------
+Two new compliance frameworks are now supported in addition to PCI-DSS,
+HIPAA, OWASP Top 10, and CIS Benchmarks.
+
+ISO 27001 checks:
+  A.9  Access Control (broken authentication findings)
+  A.10 Cryptography (SSL/TLS quality)
+  A.12 Operations Security (exposed sensitive files)
+  A.14 System Acquisition (injection vulnerabilities)
+  A.18 Overall Compliance posture
+
+SOC 2 TYPE II checks:
+  CC6  Logical Access Controls
+  CC7  System Operations
+  CC8  Change Management
+  CC9  Risk Mitigation
+  A1   Availability
+
+EXPORT: Click "EXPORT AS PDF" to save the full compliance report as a PDF.
+
+------------------------------------------------------------------------------
+5. INTRUDER IMPROVEMENTS (Intruder Page)
+------------------------------------------------------------------------------
+
+a) PAYLOAD ENCODING
+   Before each payload is sent, you can choose to encode it:
+   - None       ? raw payload (default)
+   - URL Encode ? %3C%73%63%72%69%70%74%3E (useful for bypassing WAFs)
+   - Base64     ? PHNjcmlwdD4= (useful for encoded parameter attacks)
+   - HTML Entity ? &#60;script&#62; (useful for filter bypass testing)
+   SELECT: Encoding dropdown in the attack configuration panel.
+
+b) CSV EXPORT
+   After an attack completes, click "EXPORT CSV" to save all results
+   (payload, status code, response length, time, error) to a .csv file.
+   You can then open it in Excel for further analysis.
+
+c) RESPONSE DIFF VIEW
+   When you click on any result in the grid, a "RESPONSE DIFF" panel shows
+   a comparison against the baseline response:
+   - Green lines  = new content in this response (potential indicator)
+   - Gray lines   = same as baseline (unchanged)
+   This makes it easy to spot what changed when a payload triggered a reaction.
+
+------------------------------------------------------------------------------
+6. HTTPS TRAFFIC INSPECTION IN PROXY (Proxy Page)
+------------------------------------------------------------------------------
+The proxy can now DECRYPT and display HTTPS traffic, just like Burp Suite.
+
+HOW IT WORKS:
+  HackingCube generates its own local Certificate Authority (CA) certificate.
+  When your browser connects to an HTTPS site through the proxy, HackingCube
+  presents a certificate for that site (signed by the local CA), decrypts the
+  traffic, logs it, then re-encrypts it before forwarding to the real server.
+
+SETUP (one-time):
+  1. Start HackingCube, go to the Proxy tab
+  2. Click "INSTALL CA CERT (HTTPS)" � this opens the certificate file
+  3. In Windows, choose "Install Certificate" ? "Local Machine" ?
+     "Trusted Root Certification Authorities" ? Finish
+  4. Start the proxy � HTTPS sites will now show full request/response bodies
+
+NOTE: Without installing the CA cert, HTTPS traffic still works (tunneled)
+but the body content won't be visible � the proxy falls back to tunnel mode.
+
+------------------------------------------------------------------------------
+7. PAGE SCREENSHOTS (Headless Crawler)
+------------------------------------------------------------------------------
+The headless browser can now capture PNG screenshots of pages during crawling.
+Screenshots are saved to: %TEMP%\HackingCube\screenshots\
+
+To use in code: HeadlessCrawler.CaptureScreenshotAsync(url)
+                HeadlessCrawler.SaveScreenshotToFile(pngBytes, url)
+
+------------------------------------------------------------------------------
+8. SESSION SAVE & RESTORE (Session Menu)
+------------------------------------------------------------------------------
+You can now save a completed scan to a file and reload it later without
+re-running the scan.
+
+HOW TO SAVE:
+  Menu bar ? Session ? Save Session...
+  Saves as a .hkcube file (JSON format) containing:
+  - All vulnerability findings
+  - All discovered URLs
+  - Target URL, web server/framework detected
+  - Total requests sent, timestamp
+
+HOW TO LOAD:
+  Menu bar ? Session ? Load Session...
+  Opens a previously saved .hkcube file. The findings are loaded directly
+  into the Investigator page for review.
+
+------------------------------------------------------------------------------
+9. COPY FINDING TO CLIPBOARD (Investigator Page)
+------------------------------------------------------------------------------
+Select any finding in the Investigator page, then click "COPY TO CLIPBOARD".
+A formatted text block is copied containing:
+  Title, Severity, Category, Affected Path, HTTP Method, Vulnerable Parameter,
+  CVSS Score, CWE ID, Confidence, Description, Evidence, and Remediation.
+
+Useful for: pasting into bug reports, emails, or penetration test reports.
+
+------------------------------------------------------------------------------
+10. LIVE REQUEST COUNTER (Status Bar)
+------------------------------------------------------------------------------
+The bottom status bar now shows how many HTTP requests have been sent during
+the current scan, updated every 500ms in real time.
+
+Example: "Requests sent: 1,247"
+
+This gives you a live sense of scan progress even before the results appear.
+
+================================================================================
+  END OF VERSION 5.0 FEATURES
+================================================================================

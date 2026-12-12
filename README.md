@@ -1,0 +1,52 @@
+# HackingCube 5.0
+
+**Standalone Offensive Security, Web DAST & Penetration Testing Workbench** for **Windows (Desktop WPF + CLI)** and **Linux (Self-Contained x64 CLI)**.
+
+Built on **.NET 8** by **Sankha Subhra Deb** (Department of Computer Applications, ICFAI University Tripura).
+
+> **Authorized Use Only:** HackingCube 5.0 is designed for authorized penetration testing, DevSecOps security audits, defensive hardening, and educational research on systems you own or have explicit written permission to test.
+
+---
+
+## Key Capabilities
+
+- **15+ Parallel DAST Engines**: SQL Injection, NoSQL Operator Injection (query strings & JSON body `$ne`/`$gt`/`$regex`), Reflected/Stored/DOM XSS, Command Injection, Path Traversal / LFI, SSRF (+ OAST listener), Broken Auth, JWT (`alg:none` & weak secret checks), GraphQL Introspection, Open Redirect, CORS, HTTP Method Tampering, Subdomain Takeover, Secrets & CSRF.
+- **Anti-Honeypot & Dual-Layer Verification**: Pre-scan 8-test deception detector (`HoneypotDetector`) paired with control-probe verification (`FindingVerifier` / `SmartLogicService`) to filter catch-all and fabricated alerts.
+- **Manual Pentesting Suite (Windows GUI)**: Intercepting HTTP & HTTPS MITM Proxy (`hkcube_ca.crt`), Payload Repeater, Automated Intruder (`Sniper`, `BatteringRam`, `Pitchfork`, `ClusterBomb`), and Investigator view.
+- **Infrastructure & Fuzzing**: 800+ sensitive directory & hidden-file fuzzer with soft-404 suppression and 403 bypass checks, CIDR subnet scanner, TLS cipher check, and HTTP security header scoring.
+- **Compliance & Reporting**: Evaluates **PCI-DSS v4.0**, **HIPAA**, **OWASP Top 10 (2021)**, **CIS**, **ISO 27001:2022**, and **SOC 2 Type II**; exports executive **PDF**, **JSON**, and **SARIF 2.1.0**.
+
+---
+
+## Downloads & Verification
+
+Download pre-built binaries from **GitHub Releases** (never paywalled):
+
+| Platform | Binary | Size | SHA-256 |
+| --- | --- | --- | --- |
+| Windows x64 (GUI + CLI) | `HackingCube_5.0.exe` | 24,753,422 bytes | `4098EDE7E1DBD3D9F7263E69A24759CA32ECB4A96128B44980921B64A613140B` |
+| Linux x64 (Standalone CLI) | `HackingCube_5.0_linux` | 74,437,200 bytes | `321D18D2482E3725B0E123DCFBF15D96E839600A17064A2E9A3B96F99896F496` |
+
+### Linux Quick Start
+```bash
+chmod +x HackingCube_5.0_linux
+./HackingCube_5.0_linux --target https://example.com --profile full --deep-scan --output-sarif out.sarif --output-pdf report.pdf
+```
+
+### Build From Source
+```bash
+# Windows GUI + CLI (.NET 8 SDK on Windows)
+dotnet publish desktop_csharp/desktop_csharp.csproj -c Release -r win-x64 --self-contained false /p:PublishSingleFile=true
+
+# Linux x64 Standalone CLI
+dotnet publish linux_cli/linux_cli.csproj -c Release -r linux-x64 --self-contained true /p:PublishSingleFile=true /p:IncludeNativeLibrariesForSelfExtract=true
+```
+
+---
+
+## Deploying the Website on GitHub Pages
+
+1. Edit `SITE_CONFIG` at the top of `docs/app.js` with your GitHub username, repo name, and optional donation links (and optionally uncomment `.github/FUNDING.yml`).
+2. Push this repository to GitHub (`HackingCube_5.0.exe` and `HackingCube_5.0_linux` stay out of Git via `.gitignore`).
+3. Create a GitHub **Release** tagged `v5.0.0` and upload `HackingCube_5.0.exe` and `linux_cli/HackingCube_5.0_linux`.
+4. Go to **Settings -> Pages -> Build and deployment -> Deploy from a branch**, select **`main`** and folder **`/docs`**, and save.

@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HackingCube 5.0 — Offensive Security &amp; DAST Workbench</title>
+  <meta name="description" content="Free standalone Web Vulnerability Scanner, Intercepting MITM Proxy, NoSQL/SQLi Engine, Subnet Auditor, and DevSecOps CLI for Windows and Linux." />
+  <meta name="theme-color" content="#08101a" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Animated Cursor-Reactive Cyber Grid Canvas -->
+  <canvas id="bgGridCanvas" aria-hidden="true"></canvas>
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <!-- Top Navigation -->
+  <header class="topbar" id="topbar">
+    <div class="container topbar-inner">
+      <a href="#hero" class="brand" aria-label="HackingCube 5.0 Home">
+        <span class="brand-cube" aria-hidden="true">
+          <svg viewBox="0 0 128 128" fill="none">
+            <polygon points="64,10 112,36 64,62 16,36" fill="#10253c" stroke="#00d4ff" stroke-width="3" stroke-linejoin="round"/>
+            <polygon points="16,36 64,62 64,116 16,90" fill="#0b1828" stroke="#00d4ff" stroke-width="3" stroke-linejoin="round"/>
+            <polygon points="64,62 112,36 112,90 64,116" fill="#07111d" stroke="#00d4ff" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M29 61l11 9-11 4M43 81l11 5" stroke="#00e5ff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="78" y="69" width="20" height="18" rx="3" fill="#0d263b" stroke="#00e5ff" stroke-width="2.2"/>
+            <path d="M82 69v-6c0-4 2.5-7.5 6-9s6 1 6 5v6" stroke="#00e5ff" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">HACKINGCUBE</span>
+          <span class="shiny-badge">v5.0</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#workbench" class="nav-link">Workbench</a>
+        <a href="#capabilities" class="nav-link">Capabilities</a>
+        <a href="#pipeline" class="nav-link">Pipeline</a>
+        <a href="#download" class="nav-link">Download</a>
+        <a href="#donate" class="nav-link">Support</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="theme-toggle" id="themeToggle" type="button" role="switch" aria-checked="true" aria-label="Toggle Light/Dark Theme" title="Switch Light / Dark Theme (App-matched)">
+          <span class="theme-icon sun" aria-hidden="true">☀</span>
+          <span class="theme-track"><span class="theme-thumb"></span></span>
+          <span class="theme-icon moon" aria-hidden="true">☾</span>
+        </button>
+        <a href="#download" class="btn-ghost btn-sm" id="navGithubLink" target="_blank" rel="noopener">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.9 1.3 1.9 1.3 1.1 1.9 2.9 1.3 3.6 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.3-3.2-.1-.3-.6-1.6.1-3.3 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.7.2 3 .1 3.3.8.8 1.3 1.9 1.3 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3z"/></svg>
+          <span>Source</span>
+        </a>
+        <a href="#download" class="btn-primary btn-sm magnetic" data-strength="0.22">
+          <span>Free Download</span>
+          <span class="arrow-icon" aria-hidden="true">-></span>
+        </a>
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle Menu" aria-expanded="false">
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Drawer -->
+    <div class="mobile-nav" id="mobileNav" hidden>
+      <a href="#workbench">Workbench</a>
+      <a href="#capabilities">Capabilities</a>
+      <a href="#pipeline">Pipeline</a>
+      <a href="#download">Free Download</a>
+      <a href="#donate">Support / Donate</a>
+      <button class="btn-outline btn-sm mobile-theme-btn" id="mobileThemeBtn" type="button">Switch to Light Theme</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero" id="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow-row">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span class="mono decrypt-text" data-text="OFFENSIVE DAST // .NET 8 STANDALONE WORKBENCH" data-speed="24">OFFENSIVE DAST // .NET 8 STANDALONE WORKBENCH</span>
+          </div>
+
+          <h1 class="hero-title split-reveal">
+            Scan deeper.<br />
+            <span class="text-cyan">Verify every finding.</span>
+          </h1>
+
+          <p class="hero-sub blur-reveal">
+            HackingCube 5.0 combines a multi-threaded active DAST scanner, SQL &amp; NoSQL operator injection,
+            HTTPS MITM intercepting proxy, CIDR subnet auditing, and compliance reporting in a single standalone
+            Windows desktop app and native Linux CLI — completely free.
+          </p>
+
+          <div class="hero-ctas">
+            <a href="#download" class="btn-primary btn-lg magnetic" data-os="windows" data-strength="0.25" id="heroWinCta">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.3L10.9 4.2v7.3H3V5.3zm8.8-1.2L21 2.8v8.7h-9.2V4.1zM3 12.5h7.9v7.3L3 18.7v-6.2zm8.8 0H21v8.7l-9.2-1.3v-7.4z"/></svg>
+              <span>Download Windows (.exe)</span>
+              <span class="cta-meta mono">23.6 MB</span>
+            </a>
+            <a href="#download" class="btn-secondary btn-lg magnetic" data-os="linux" data-strength="0.25" id="heroLinuxCta">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+              <span>Download Linux (x64)</span>
+              <span class="cta-meta mono">71.0 MB</span>
+            </a>
+          </div>
+
+          <div class="hero-trust mono">
+            <span>[FREE FOREVER]</span>
+            <span>NO SIGNUP OR PAYWALL</span>
+            <span>OPTIONAL <a href="#donate">DONATION</a></span>
+            <span>SHA-256 VERIFIED</span>
+          </div>
+        </div>
+
+        <!-- Hero Visual: 3D Tilted Interactive Isometric Cube & Live Telemetry Card -->
+        <div class="hero-visual">
+          <div class="tilted-stage" id="heroTiltedStage">
+            <div class="hero-terminal-card spotlight-card" data-spotlight="rgba(0, 212, 255, 0.16)">
+              <div class="terminal-chrome">
+                <div class="chrome-dots" aria-hidden="true">
+                  <span class="dot red"></span>
+                  <span class="dot amber"></span>
+                  <span class="dot green"></span>
+                </div>
+                <span class="chrome-title mono">hackingcube_5.0 // live-engine</span>
+                <span class="chrome-pill mono" id="heroModeBadge">FULLSCAN</span>
+              </div>
+
+              <div class="hero-cube-stage">
+                <div class="orbit-ring ring-1" aria-hidden="true"></div>
+                <div class="orbit-ring ring-2" aria-hidden="true"></div>
+                <div class="floating-cube" id="floatingCube">
+                  <svg viewBox="0 0 180 180" fill="none" aria-label="HackingCube 3D Isometric Emblem">
+                    <defs>
+                      <linearGradient id="hcTop" x1="90" y1="14" x2="90" y2="86" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#173859"/>
+                        <stop offset="100%" stop-color="#0b1929"/>
+                      </linearGradient>
+                      <linearGradient id="hcLeft" x1="20" y1="50" x2="90" y2="162" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#11273e"/>
+                        <stop offset="100%" stop-color="#06101b"/>
+                      </linearGradient>
+                      <linearGradient id="hcRight" x1="90" y1="86" x2="160" y2="126" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#0d1e31"/>
+                        <stop offset="100%" stop-color="#050c15"/>
+                      </linearGradient>
+                    </defs>
+                    <polygon points="90,14 158,50 90,86 22,50" fill="url(#hcTop)" stroke="#00d4ff" stroke-width="2.4" stroke-linejoin="round"/>
+                    <polygon points="22,50 90,86 90,162 22,126" fill="url(#hcLeft)" stroke="#00d4ff" stroke-width="2.4" stroke-linejoin="round"/>
+                    <polygon points="90,86 158,50 158,126 90,162" fill="url(#hcRight)" stroke="#00d4ff" stroke-width="2.4" stroke-linejoin="round"/>
+                    <!-- Circuit traces top -->
+                    <g stroke="#00e5ff" stroke-width="1.4" opacity="0.72" stroke-linecap="round">
+                      <path d="M90 25v14M90 61v14M58 50h14M108 50h14M66 36l12 6M114 36l-12 6M66 64l12-6M114 64l-12-6"/>
+                      <rect x="76" y="42" width="28" height="16" rx="2.5" fill="#0d2a42"/>
+                    </g>
+                    <!-- Terminal >_ left -->
+                    <rect x="33" y="74" width="44" height="48" rx="5" fill="#091a2c" stroke="#00a8cc" stroke-width="1.4"/>
+                    <path d="M41 90l12 9-12 5M55 110l12 5" stroke="#00e5ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                    <!-- Padlock right -->
+                    <rect x="110" y="96" width="28" height="26" rx="4" fill="#091a2c" stroke="#00e5ff" stroke-width="2"/>
+                    <path d="M116 96v-9c0-6 3.5-11 8-13s8 1 8 7v9" stroke="#00e5ff" stroke-width="2.2" stroke-linecap="round"/>
+                    <path d="M122 106l5 3-5 4" stroke="#2ecc71" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Mini Live Terminal Feed -->
+              <div class="mini-feed mono" id="heroFeed" aria-live="polite">
+                <div class="feed-line"><span class="tag info">[INIT]</span> Anti-Honeypot 8-probe check passed (score 0/100)</div>
+                <div class="feed-line"><span class="tag ok">[CRAWL]</span> Extracted 42 URLs &amp; 11 JS API routes</div>
+                <div class="feed-line"><span class="tag crit">[CRIT]</span> NoSQL Injection Auth Bypass (JSON $ne) /api/login</div>
+                <div class="feed-line"><span class="tag ok">[VERIFY]</span> Control probe clean — false positives eliminated</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scroll-Velocity Spec Ticker -->
+    <div class="ticker-wrap" aria-hidden="true">
+      <div class="ticker-track" id="tickerTrack">
+        <span>SQL INJECTION</span><em>/</em>
+        <span>NOSQL OPERATOR ($NE / $GT / $REGEX)</span><em>/</em>
+        <span>HTTPS MITM INTERCEPTOR</span><em>/</em>
+        <span>8-TEST ANTI-HONEYPOT</span><em>/</em>
+        <span>CONTROL-PROBE VERIFIER</span><em>/</em>
+        <span>800+ PATH FUZZER</span><em>/</em>
+        <span>JWT ALG:NONE CRACKER</span><em>/</em>
+        <span>GRAPHQL INTROSPECTION</span><em>/</em>
+        <span>SARIF 2.1.0 + PDF AUDIT</span><em>/</em>
+        <span>PCI-DSS v4.0 + HIPAA + OWASP</span><em>/</em>
+        <span>SQL INJECTION</span><em>/</em>
+        <span>NOSQL OPERATOR ($NE / $GT / $REGEX)</span><em>/</em>
+        <span>HTTPS MITM INTERCEPTOR</span><em>/</em>
+        <span>8-TEST ANTI-HONEYPOT</span><em>/</em>
+        <span>CONTROL-PROBE VERIFIER</span><em>/</em>
+        <span>800+ PATH FUZZER</span><em>/</em>
+        <span>JWT ALG:NONE CRACKER</span><em>/</em>
+        <span>GRAPHQL INTROSPECTION</span><em>/</em>
+        <span>SARIF 2.1.0 + PDF AUDIT</span><em>/</em>
+        <span>PCI-DSS v4.0 + HIPAA + OWASP</span><em>/</em>
+      </div>
+    </div>
+
+    <!-- Interactive Workbench Explorer -->
+    <section class="section" id="workbench">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-label mono decrypt-text" data-text="01 // INTERACTIVE WORKBENCH">01 // INTERACTIVE WORKBENCH</span>
+          <h2 class="split-reveal">One core engine. Two ways to run it.</h2>
+          <p class="section-sub">Switch modules below to inspect how HackingCube 5.0 operates across Windows Desktop GUI and Linux headless terminals.</p>
+        </div>
+
+        <div class="workbench-shell spotlight-card" data-spotlight="rgba(0, 168, 204, 0.14)">
+          <div class="workbench-tabs" role="tablist" aria-label="HackingCube Modules">
+            <button class="wb-tab active" role="tab" aria-selected="true" data-tab="scan">Full Scan &amp; Sectors</button>
+            <button class="wb-tab" role="tab" aria-selected="false" data-tab="nosql">SQL &amp; NoSQL Engine</button>
+            <button class="wb-tab" role="tab" aria-selected="false" data-tab="proxy">HTTPS MITM Proxy</button>
+            <button class="wb-tab" role="tab" aria-selected="false" data-tab="cli">Linux x64 CLI</button>
+            <button class="wb-tab" role="tab" aria-selected="false" data-tab="compliance">Compliance Matrix</button>
+          </div>
+
+          <div class="workbench-body">
+            <!-- Panel 1: Full Scan & Hex Sectors -->
+            <div class="wb-panel active" data-panel="scan">
+              <div class="wb-split">
+                <div class="wb-info">
+                  <h3>Cyber Sector Telemetry &amp; Multi-Engine Dispatch</h3>
+                  <p>As <code>ScanOrchestrator</code> executes 15+ vulnerability modules in parallel, the Dashboard tracks open critical sectors in real time and eliminates catch-all noise before writing the final report.</p>
+                  <ul class="check-list">
+                    <li>Bounded concurrent async scanner pool with polite rate limiting</li>
+                    <li>Automatic robots.txt, sitemap.xml &amp; bundled JS API extraction</li>
+                    <li>Port-8088 IAST code-trace correlation &amp; OAST SSRF listener</li>
+                  </ul>
+                  <div class="wb-actions">
+                    <button class="btn-outline btn-sm" id="simulateSectorBtn">Pulse Sector Alert</button>
+                  </div>
+                </div>
+                <div class="wb-visual hex-stage">
+                  <div class="hex-grid" id="hexGrid">
+                    <div class="hex-cell alert" data-sector="SQL/NoSQL">
+                      <span class="hex-code mono">A03</span>
+                      <span class="hex-title">SQL / NoSQLi</span>
+                      <span class="hex-status">2 OPEN</span>
+                    </div>
+                    <div class="hex-cell alert-high" data-sector="XSS">
+                      <span class="hex-code mono">CWE-79</span>
+                      <span class="hex-title">XSS / DOM</span>
+                      <span class="hex-status">1 OPEN</span>
+                    </div>
+                    <div class="hex-cell clean" data-sector="SSRF">
+                      <span class="hex-code mono">OAST</span>
+                      <span class="hex-title">SSRF / OOB</span>
+                      <span class="hex-status">CLEAN</span>
+                    </div>
+                    <div class="hex-cell alert" data-sector="Auth">
+                      <span class="hex-code mono">JWT</span>
+                      <span class="hex-title">Auth / JWT</span>
+                      <span class="hex-status">ALG:NONE</span>
+                    </div>
+                    <div class="hex-cell clean" data-sector="Traversal">
+                      <span class="hex-code mono">CWE-22</span>
+                      <span class="hex-title">LFI / CMDi</span>
+                      <span class="hex-status">CLEAN</span>
+                    </div>
+                    <div class="hex-cell alert-med" data-sector="Headers">
+                      <span class="hex-code mono">TLS</span>
+                      <span class="hex-title">Headers / CORS</span>
+                      <span class="hex-status">SCORE 68</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel 2: SQL & NoSQL Engine -->
+            <div class="wb-panel" data-panel="nosql" hidden>
+              <div class="wb-split">
+                <div class="wb-info">
+                  <h3>Control-Verified SQLi &amp; NoSQL Operator Injection</h3>
+                  <p>Rather than flagging status diffs blindly, HackingCube compares every NoSQL query operator (<code>[$ne]</code>, <code>[$gt]</code>, <code>[$regex]</code>) and JSON body payload against both plain scalar and <code>[$eq]</code> falsy controls.</p>
+                  <div class="payload-switch">
+                    <button class="pill-btn active" data-payload="json">JSON Auth Bypass</button>
+                    <button class="pill-btn" data-payload="query">Query Extraction</button>
+                    <button class="pill-btn" data-payload="sqli">Error SQLi</button>
+                  </div>
+                </div>
+                <div class="wb-visual">
+                  <pre class="code-box mono" id="payloadInspector"><code>POST /api/login HTTP/1.1
+Content-Type: application/json
+
+// Control 1 (scalar)  -> 401 Unauthorized
+// Control 2 ($eq)     -> 401 Unauthorized
+// Probe ($ne):
+{"username": {"$ne": null}, "password": {"$ne": null}}
+
+=> HTTP/1.1 200 OK {"authenticated": true, "role": "admin"}
+[CRITICAL CWE-943] Confidence 0.95 — Verified Auth Bypass</code></pre>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel 3: HTTPS MITM Proxy -->
+            <div class="wb-panel" data-panel="proxy" hidden>
+              <div class="wb-split">
+                <div class="wb-info">
+                  <h3>Real-Time Intercepting HTTP &amp; HTTPS MITM Proxy</h3>
+                  <p>Auto-generates a local Root CA (<code>hkcube_ca.crt</code>) and per-host SAN certificates on the fly, strips hop-by-hop chunked encoding cleanly, decompresses gzip/deflate/brotli response bodies for inspection, and forwards requests with recalculated Content-Length.</p>
+                  <ul class="check-list">
+                    <li>Pause, inspect, modify headers/body, forward, or drop live requests</li>
+                    <li>One-click send to Payload Repeater or Intruder attack modes</li>
+                    <li>Clean TCP/TLS fallback if CA is untrusted for non-MITM hosts</li>
+                  </ul>
+                </div>
+                <div class="wb-visual">
+                  <div class="proxy-table mono">
+                    <div class="pt-row pt-head">
+                      <span>#</span><span>METHOD</span><span>HOST / PATH</span><span>STATUS</span><span>LEN</span>
+                    </div>
+                    <div class="pt-row active">
+                      <span>41</span><span class="m-post">POST</span><span>api.target.local/api/login</span><span class="s-ok">200</span><span>148 B</span>
+                    </div>
+                    <div class="pt-row">
+                      <span>42</span><span class="m-get">GET</span><span>api.target.local/graphql</span><span class="s-warn">200</span><span>4.2 KB</span>
+                    </div>
+                    <div class="pt-row">
+                      <span>43</span><span class="m-get">GET</span><span>target.local/admin</span><span class="s-err">403</span><span>312 B</span>
+                    </div>
+                    <div class="pt-row">
+                      <span>44</span><span class="m-get">GET</span><span>target.local/?X-Original-URL=/admin</span><span class="s-ok">200</span><span>2.8 KB</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel 4: Linux x64 CLI -->
+            <div class="wb-panel" data-panel="cli" hidden>
+              <div class="wb-split">
+                <div class="wb-info">
+                  <h3>Self-Contained Linux x64 DevSecOps CLI</h3>
+                  <p>No <code>.NET</code> install required on Ubuntu, Debian, or Kali. Run headless scans locally or inside CI/CD runners, enforce severity fail thresholds, and emit machine-readable JSON, GitHub SARIF 2.1.0, and executive PDFs.</p>
+                  <div class="wb-actions">
+                    <button class="btn-outline btn-sm copy-cmd-btn" data-copy="./HackingCube_5.0_linux --target https://staging.example.com --profile full --deep-scan --fail-on high --output-sarif results.sarif --output-pdf audit.pdf">Copy CLI Command</button>
+                  </div>
+                </div>
+                <div class="wb-visual">
+                  <pre class="code-box mono"><code>$ chmod +x HackingCube_5.0_linux
+$ ./HackingCube_5.0_linux -t https://target.local -p full \
+    --fail-on high --output-sarif out.sarif --output-pdf audit.pdf
+
+[+] Target:        https://target.local
+[+] Profile:       FullScan
+[HONEYPOT] ✓ Target appears genuine (score 0/100)
+[CRITICAL] NoSQL Injection Auth Bypass (JSON $ne) /api/login
+[✓] SARIF report exported to: out.sarif
+[✓] PDF report exported to: audit.pdf
+[FAIL] Build policy violated! Exit code 1.</code></pre>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel 5: Compliance Matrix -->
+            <div class="wb-panel" data-panel="compliance" hidden>
+              <div class="wb-split">
+                <div class="wb-info">
+                  <h3>6 Regulatory Compliance Scorecards Built-In</h3>
+                  <p>Automatically maps every verified SQLi, NoSQLi, XSS, Auth, CORS, TLS, and HTTP header gap directly against control clauses and exports auditor-ready PDF compliance scorecards.</p>
+                  <ul class="check-list">
+                    <li>PCI-DSS v4.0 (Req 6.5.1, 6.5.7, 4.1.2, 8.2.1)</li>
+                    <li>HIPAA Security Rule (45 CFR § 164.312) &amp; OWASP Top 10 (2021)</li>
+                    <li>CIS Benchmarks, ISO 27001:2022, and SOC 2 Type II</li>
+                  </ul>
+                </div>
+                <div class="wb-visual compliance-grid mono">
+                  <div class="comp-tile"><span>OWASP Top 10 (2021)</span><strong>A03 FAIL</strong></div>
+                  <div class="comp-tile"><span>PCI-DSS v4.0</span><strong>Req 6.5.1</strong></div>
+                  <div class="comp-tile"><span>HIPAA § 164.312</span><strong>Integrity</strong></div>
+                  <div class="comp-tile"><span>ISO 27001:2022</span><strong>A.14 / A.18</strong></div>
+                  <div class="comp-tile"><span>SOC 2 Type II</span><strong>CC6–CC9</strong></div>
+                  <div class="comp-tile ok"><span>Export Formats</span><strong>PDF / SARIF</strong></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bento Capabilities Grid (Spotlight Cards) -->
+    <section class="section" id="capabilities">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-label mono decrypt-text" data-text="02 // CORE ARCHITECTURE">02 // CORE ARCHITECTURE</span>
+          <h2 class="split-reveal">Engineered to kill false positives.</h2>
+          <p class="section-sub">Every scanner runs inside bounded asynchronous pools and passes through two independent verification layers before appearing in your report.</p>
+        </div>
+
+        <div class="bento-grid">
+          <article class="bento-card bento-wide spotlight-card" data-spotlight="rgba(0, 212, 255, 0.16)">
+            <div class="card-tag mono">15+ VULNERABILITY ENGINES</div>
+            <h3>SQL, NoSQL, XSS, SSRF, JWT &amp; GraphQL in Parallel</h3>
+            <p>Full coverage across Error/Boolean SQL Injection, Query &amp; JSON NoSQL Operator Injection, Reflected/Stored/DOM XSS, Command Injection, Path Traversal/LFI, Open Redirect, CORS, HTTP Method Tampering, Subdomain Takeover, and Weak Secrets.</p>
+            <div class="chip-row mono">
+              <span>CWE-89 SQLi</span>
+              <span>CWE-943 NoSQLi</span>
+              <span>CWE-79 XSS</span>
+              <span>CWE-918 SSRF</span>
+              <span>CWE-287 JWT</span>
+            </div>
+          </article>
+
+          <article class="bento-card bento-tall spotlight-card" data-spotlight="rgba(46, 204, 113, 0.15)">
+            <div class="card-tag mono ok">ANTI-DECEPTION</div>
+            <h3>8-Test Honeypot Detector</h3>
+            <p>Pre-scan behavioral probes test Phantom Paths, Response Hashes, Canary Tokens, Safe SQL Controls, Trap Headers, HTTP Method Uniformity, Latency Jitter, and DNS sinkholes in under 8 seconds.</p>
+            <div class="mini-meter">
+              <div class="meter-row mono"><span>T1 Phantom Path</span><span class="ok">PASS</span></div>
+              <div class="meter-row mono"><span>T3 Echo Chamber</span><span class="ok">PASS</span></div>
+              <div class="meter-row mono"><span>T4 Safe SQL Probe</span><span class="ok">PASS</span></div>
+              <div class="meter-row mono"><span>T6 Method Matrix</span><span class="ok">PASS</span></div>
+            </div>
+          </article>
+
+          <article class="bento-card spotlight-card" data-spotlight="rgba(255, 153, 0, 0.16)">
+            <div class="card-tag mono warn">FUZZER &amp; 403 BYPASS</div>
+            <h3>800+ Paths &amp; Hidden Files</h3>
+            <p>Establishes a baseline soft-404 fingerprint to silence catch-all SPAs, hunts exposed <code>.env</code>, <code>.git</code>, SQL/ZIP dumps, and tests <code>X-Original-URL</code> / header 403 bypasses.</p>
+          </article>
+
+          <article class="bento-card spotlight-card" data-spotlight="rgba(0, 212, 255, 0.16)">
+            <div class="card-tag mono">MANUAL SUITE</div>
+            <h3>Repeater &amp; 4-Mode Intruder</h3>
+            <p>Replay raw HTTP mutations manually or unleash multi-threaded Sniper, Battering Ram, Pitchfork, and ClusterBomb attacks with custom or built-in wordlists.</p>
+          </article>
+
+          <article class="bento-card bento-full spotlight-card" data-spotlight="rgba(255, 51, 102, 0.14)">
+            <div class="card-tag mono crit">INFRASTRUCTURE &amp; AUDIT</div>
+            <h3>CIDR Subnet Scanner, SSL/TLS Cipher Audit &amp; Executive Reports</h3>
+            <p>Scan <code>/32</code> through <code>/16</code> subnets concurrently, inspect TLS protocol deprecation and HSTS posture, score security headers out of 100, and export branded PDFs, JSON, or GitHub SARIF 2.1.0 directly.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6-Phase Pipeline & Live Counters -->
+    <section class="section" id="pipeline">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-label mono decrypt-text" data-text="03 // EXECUTION PIPELINE">03 // EXECUTION PIPELINE</span>
+          <h2 class="split-reveal">Six stages from target URL to verified audit.</h2>
+        </div>
+
+        <div class="stats-strip spotlight-card" data-spotlight="rgba(0, 212, 255, 0.14)">
+          <div class="stat-box">
+            <span class="stat-num mono" data-count="15" data-suffix="+">0</span>
+            <span class="stat-lbl">Parallel Vuln Scanners</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-num mono" data-count="800" data-suffix="+">0</span>
+            <span class="stat-lbl">Sensitive Fuzz Paths</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-num mono" data-count="6" data-suffix="">0</span>
+            <span class="stat-lbl">Compliance Frameworks</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-num mono" data-count="0" data-suffix="">0</span>
+            <span class="stat-lbl">Python / DB Dependencies</span>
+          </div>
+        </div>
+
+        <div class="pipeline-track" id="pipelineTrack">
+          <div class="pipe-step active" data-step="1">
+            <span class="pipe-idx mono">01</span>
+            <div>
+              <h4>Reachability &amp; Anti-Honeypot</h4>
+              <p>Validates scope boundaries and runs 8 parallel deception checks before launching active payloads.</p>
+            </div>
+          </div>
+          <div class="pipe-step" data-step="2">
+            <span class="pipe-idx mono">02</span>
+            <div>
+              <h4>BFS Crawl, JS Parser &amp; Tech Fingerprint</h4>
+              <p>Harvests URLs, sitemaps, hidden endpoints inside JS bundles, server frameworks, and optional WebView2 DOM links.</p>
+            </div>
+          </div>
+          <div class="pipe-step" data-step="3">
+            <span class="pipe-idx mono">03</span>
+            <div>
+              <h4>Parallel DAST Injection Swarm</h4>
+              <p>Executes SQLi, NoSQLi, XSS, LFI, CMDi, Broken Auth, JWT, GraphQL, CORS, Redirect, and Method Tamper checks concurrently.</p>
+            </div>
+          </div>
+          <div class="pipe-step" data-step="4">
+            <span class="pipe-idx mono">04</span>
+            <div>
+              <h4>Directory Fuzzing &amp; OAST SSRF</h4>
+              <p>Probes sensitive backups/configs against soft-404 baselines and listens for out-of-band blind callbacks.</p>
+            </div>
+          </div>
+          <div class="pipe-step" data-step="5">
+            <span class="pipe-idx mono">05</span>
+            <div>
+              <h4>TLS Ciphers &amp; Security Headers</h4>
+              <p>Audits certificate validity, TLS 1.0–1.3 support, HSTS, CSP, X-Frame-Options, and server information leaks.</p>
+            </div>
+          </div>
+          <div class="pipe-step" data-step="6">
+            <span class="pipe-idx mono">06</span>
+            <div>
+              <h4>Control-Probe Verification &amp; Export</h4>
+              <p>Re-verifies open findings with safe control tokens, deduplicates alerts, correlates IAST telemetry, and exports PDF / JSON / SARIF.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Download Section (Windows & Linux) -->
+    <section class="section" id="download">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-label mono decrypt-text" data-text="04 // FREE RELEASES">04 // FREE RELEASES</span>
+          <h2 class="split-reveal">Direct downloads. No account required.</h2>
+          <p class="section-sub">Verify binary integrity locally using the SHA-256 checksums below before executing.</p>
+        </div>
+
+        <div class="download-grid">
+          <!-- Windows Card -->
+          <div class="download-card spotlight-card" data-spotlight="rgba(0, 212, 255, 0.18)">
+            <div class="dl-top">
+              <div class="dl-os-badge mono">WINDOWS x64 // GUI + CLI</div>
+              <span class="dl-size mono">24,753,422 bytes</span>
+            </div>
+            <h3>HackingCube_5.0.exe</h3>
+            <p>Full WPF Cyber Glass Desktop Workbench (Dashboard, Proxy MITM, Repeater, Intruder, Investigator, Network Map, Compliance) plus built-in <code>--cli</code> DevSecOps runner.</p>
+            <div class="dl-req mono">Requires: Windows 10/11 (x64) · .NET 8 Desktop Runtime</div>
+            <div class="checksum-box mono">
+              <span class="chk-label">SHA-256:</span>
+              <code class="chk-val">4098EDE7E1DBD3D9F7263E69A24759CA32ECB4A96128B44980921B64A613140B</code>
+              <button class="copy-mini" data-copy="4098EDE7E1DBD3D9F7263E69A24759CA32ECB4A96128B44980921B64A613140B" title="Copy SHA-256">Copy</button>
+            </div>
+            <div class="dl-actions">
+              <a href="#" class="btn-primary btn-lg magnetic dl-trigger" id="dlWinBtn" data-asset="HackingCube_5.0.exe" data-strength="0.22">
+                <span>Download Windows (.exe)</span>
+                <span aria-hidden="true">-></span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Linux Card -->
+          <div class="download-card spotlight-card" data-spotlight="rgba(46, 204, 113, 0.16)">
+            <div class="dl-top">
+              <div class="dl-os-badge linux mono">LINUX x64 // STANDALONE ELF</div>
+              <span class="dl-size mono">74,437,200 bytes</span>
+            </div>
+            <h3>HackingCube_5.0_linux</h3>
+            <p>Self-contained 64-bit Linux CLI binary bundling the entire .NET 8 runtime &amp; scan engine (<code>FullScan</code>, SQLi, NoSQLi, Fuzzing, Compliance, PDF/JSON/SARIF exports).</p>
+            <div class="dl-req mono">Requires: Any x86-64 Linux (Ubuntu / Kali / Debian) — zero runtime install</div>
+            <div class="checksum-box mono">
+              <span class="chk-label">SHA-256:</span>
+              <code class="chk-val">321D18D2482E3725B0E123DCFBF15D96E839600A17064A2E9A3B96F99896F496</code>
+              <button class="copy-mini" data-copy="321D18D2482E3725B0E123DCFBF15D96E839600A17064A2E9A3B96F99896F496" title="Copy SHA-256">Copy</button>
+            </div>
+            <div class="dl-actions">
+              <a href="#" class="btn-secondary btn-lg magnetic dl-trigger" id="dlLinuxBtn" data-asset="HackingCube_5.0_linux" data-strength="0.22">
+                <span>Download Linux (x64)</span>
+                <span aria-hidden="true">-></span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Optional Support / Donate Section -->
+    <section class="section" id="donate">
+      <div class="container">
+        <div class="donate-shell spotlight-card" data-spotlight="rgba(0, 212, 255, 0.14)">
+          <div class="donate-copy">
+            <span class="section-label mono">OPTIONAL SUPPORT</span>
+            <h2>Free to download. Supported by users who find it useful.</h2>
+            <p>HackingCube 5.0 has zero paywalls, zero license keys, and zero telemetry tracking. If it helps your security audits, CTF labs, or university research, you can optionally chip in to support upcoming scanner modules and maintenance.</p>
+            <div class="donate-reassure mono">
+              <span>Not ready to donate?</span>
+              <a href="#download" class="link-cyan">Download directly for free -></a>
+            </div>
+          </div>
+
+          <div class="donate-panel">
+            <div class="donate-methods" role="tablist" aria-label="Donation Platforms">
+              <button class="dm-tab active" data-method="upi">UPI / QR Code</button>
+              <button class="dm-tab" data-method="bmc">Buy Me a Coffee</button>
+              <button class="dm-tab" data-method="kofi">Ko-fi</button>
+              <button class="dm-tab" data-method="sponsors">GitHub Sponsors</button>
+            </div>
+
+            <div class="tier-row" id="tierRow">
+              <button class="tier-btn" data-amt="50" data-label="₹50 · Coffee">₹50 · Coffee</button>
+              <button class="tier-btn active" data-amt="100" data-label="₹100 · Fuel">₹100 · Fuel</button>
+              <button class="tier-btn" data-amt="250" data-label="₹250 · Supporter">₹250 · Supporter</button>
+              <button class="tier-btn" data-amt="Custom" data-label="Custom">Custom</button>
+            </div>
+
+            <div class="donate-action-box" id="donateActionBox">
+              <div class="upi-qr-card" id="upiQrCard">
+                <div class="upi-qr-frame">
+                  <img src="assets/upi-qr.jpg" alt="UPI QR Code for Nupur Deb (6009508840@nyes)" class="upi-qr-img" loading="lazy" />
+                </div>
+                <div class="upi-meta">
+                  <span class="upi-tag mono">SCAN WITH ANY UPI APP</span>
+                  <strong class="upi-payee">Nupur Deb</strong>
+                  <span class="upi-id mono">UPI ID: <code>6009508840@nyes</code></span>
+                  <span class="upi-apps mono">GPay · PhonePe · Paytm · Navi</span>
+                </div>
+              </div>
+              <p class="donate-desc mono" id="donateMethodDesc">Scan QR above or pay ₹100 via any UPI app. Zero requirement to download.</p>
+              <div class="donate-cta-row">
+                <a href="upi://pay?pa=6009508840@nyes&pn=Nupur%20Deb&am=100&cu=INR" class="btn-primary btn-lg magnetic" id="donateBtn" data-strength="0.22">
+                  <span>Pay ₹100 via UPI App</span>
+                  <span aria-hidden="true">-></span>
+                </a>
+                <button class="btn-outline btn-sm" id="copyUpiBtn" data-copy="6009508840@nyes">Copy UPI ID</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Legal Disclaimer & Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="disclaimer-bar">
+        <span class="mono warn-tag">[AUTHORIZED USE ONLY]</span>
+        <p>HackingCube 5.0 is built strictly for authorized penetration testing, DevSecOps QA, defensive hardening, and educational security research on systems you own or have explicit written permission to assess.</p>
+      </div>
+      <div class="footer-bottom">
+        <div class="footer-brand mono">
+          <strong>HackingCube 5.0</strong> — Built by Sankha Subhra Deb · Department of Computer Applications, ICFAI University Tripura
+        </div>
+        <div class="footer-links mono">
+          <a href="#workbench">Workbench</a>
+          <a href="#capabilities">Capabilities</a>
+          <a href="#download">Releases</a>
+          <a href="#donate">Support</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Release / Setup Toast & Modal -->
+  <div class="toast mono" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="modal-backdrop" id="releaseModal" hidden>
+    <div class="modal-card spotlight-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <span class="mono link-cyan" id="modalBadge">GITHUB RELEASES CONFIG</span>
+        <button class="modal-close" id="modalClose" aria-label="Close">✕</button>
+      </div>
+      <h3 id="modalTitle">Connect Your GitHub Release URL</h3>
+      <p id="modalDesc">Set your GitHub username, repository name, and donation links once inside <code>docs/app.js</code> (<code>SITE_CONFIG</code>) so this button downloads directly from GitHub Releases.</p>
+      <pre class="code-box mono" id="modalCode"></pre>
+      <div class="modal-foot">
+        <button class="btn-outline btn-sm" id="modalCopyBtn">Copy Release Path</button>
+        <button class="btn-primary btn-sm" id="modalOkBtn">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

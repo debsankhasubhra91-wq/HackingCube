@@ -1,0 +1,19 @@
+# Build outputs & published binaries (upload binaries to GitHub Releases instead of Git)
+bin/
+obj/
+publish_temp/
+publish_linux_temp/
+publish_win_temp/
+HackingCube_5.0.exe
+linux_cli/HackingCube_5.0_linux
+*.exe
+*.dll
+*.pdb
+
+# IDE & OS files
+.vs/
+.vscode/
+*.user
+*.suo
+Thumbs.db
+.DS_Store

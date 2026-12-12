@@ -1,0 +1,947 @@
+<Window x:Class="desktop_csharp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
+        Title="HackingCube 5.0 - Security Scanner"
+        Height="900" Width="1400"
+        MinHeight="700" MinWidth="1100"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource FluidBg}"
+        Foreground="{DynamicResource TextPrimary}"
+        FontFamily="Segoe UI Variable, Segoe UI, Roboto, Inter"
+        TextOptions.TextRenderingMode="ClearType"
+        TextOptions.TextFormattingMode="Display"
+        RenderOptions.ClearTypeHint="Enabled">
+
+    <Window.Resources>
+        <!-- Easing Functions -->
+        <QuarticEase x:Key="QuarticEaseOut" EasingMode="EaseOut"/>
+
+        <!-- Toggle CheckBox Style -->
+        <Style x:Key="ToggleSwitch" TargetType="CheckBox">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border x:Name="checkIcon" Grid.Column="0" Width="20" Height="20" CornerRadius="4"
+                                    Background="{DynamicResource ControlBg}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Margin="0,0,6,0">
+                                <TextBlock x:Name="checkMark" Text="✓" Foreground="{DynamicResource SuccessBrush}" FontWeight="Bold"
+                                           FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           Visibility="Collapsed"/>
+                            </Border>
+                            <Grid Width="38" Height="20">
+                                <Border x:Name="track" Background="{DynamicResource BorderBrush}" CornerRadius="11"/>
+                                <Border x:Name="thumb" Width="18" Height="18" CornerRadius="9"
+                                        HorizontalAlignment="Left" Margin="1,0,0,0"
+                                        Background="{DynamicResource ThumbBg}"/>
+                            </Grid>
+                            <ContentPresenter Margin="8,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="track" Property="Background" Value="{DynamicResource Accent}"/>
+                                <Setter TargetName="thumb" Property="Background" Value="{DynamicResource TextPrimary}"/>
+                                <Setter TargetName="thumb" Property="HorizontalAlignment" Value="Right"/>
+                                <Setter TargetName="thumb" Property="Margin" Value="0,0,1,0"/>
+                                <Setter TargetName="checkMark" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+
+        <!-- Flat button style -->
+        <Style x:Key="FlatBtn" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextMuted}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="16,8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid RenderTransformOrigin="0.5,0.5">
+                            <Grid.RenderTransform>
+                                <ScaleTransform x:Name="scaleTransform" ScaleX="1" ScaleY="1"/>
+                            </Grid.RenderTransform>
+                            <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="4" Padding="{TemplateBinding Padding}"/>
+                            <Border x:Name="hoverOverlay" Background="{DynamicResource OverlayHover}" CornerRadius="4" Opacity="0"/>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"
+                                              TextBlock.Foreground="{TemplateBinding Foreground}"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <EventTrigger RoutedEvent="MouseEnter">
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="hoverOverlay" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.2"/>
+                                        <DoubleAnimation Storyboard.TargetName="scaleTransform" Storyboard.TargetProperty="ScaleX" To="1.05" Duration="0:0:0.2" EasingFunction="{StaticResource QuarticEaseOut}"/>
+                                        <DoubleAnimation Storyboard.TargetName="scaleTransform" Storyboard.TargetProperty="ScaleY" To="1.05" Duration="0:0:0.2" EasingFunction="{StaticResource QuarticEaseOut}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </EventTrigger>
+                            <EventTrigger RoutedEvent="MouseLeave">
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="hoverOverlay" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2"/>
+                                        <DoubleAnimation Storyboard.TargetName="scaleTransform" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.2" EasingFunction="{StaticResource QuarticEaseOut}"/>
+                                        <DoubleAnimation Storyboard.TargetName="scaleTransform" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.2" EasingFunction="{StaticResource QuarticEaseOut}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </EventTrigger>
+                            <EventTrigger RoutedEvent="PreviewMouseDown">
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="scaleTransform" Storyboard.TargetProperty="ScaleX" To="0.95" Duration="0:0:0.1"/>
+                                        <DoubleAnimation Storyboard.TargetName="scaleTransform" Storyboard.TargetProperty="ScaleY" To="0.95" Duration="0:0:0.1"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </EventTrigger>
+                            <EventTrigger RoutedEvent="PreviewMouseUp">
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="scaleTransform" Storyboard.TargetProperty="ScaleX" To="1.05" Duration="0:0:0.1"/>
+                                        <DoubleAnimation Storyboard.TargetName="scaleTransform" Storyboard.TargetProperty="ScaleY" To="1.05" Duration="0:0:0.1"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </EventTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- NavTab selected state -->
+        <Style x:Key="NavTabActive" TargetType="Button" BasedOn="{StaticResource FlatBtn}">
+            <Setter Property="Foreground" Value="{DynamicResource AccentText}"/>
+            <Setter Property="Background" Value="{DynamicResource BgLevel2}"/>
+        </Style>
+
+        <!-- FilterBtn -->
+        <Style x:Key="FilterBtn" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource ControlHover}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextMuted}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="12,4"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid RenderTransformOrigin="0.5,0.5">
+                            <Grid.RenderTransform>
+                                <ScaleTransform x:Name="scaleTransform" ScaleX="1" ScaleY="1"/>
+                            </Grid.RenderTransform>
+                            <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="4" Padding="{TemplateBinding Padding}"/>
+                            <Border x:Name="hoverOverlay" Background="{DynamicResource OverlayActive}" CornerRadius="4" Opacity="0"/>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <EventTrigger RoutedEvent="MouseEnter">
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="hoverOverlay" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.2"/>
+                                        <DoubleAnimation Storyboard.TargetName="scaleTransform" Storyboard.TargetProperty="ScaleX" To="1.05" Duration="0:0:0.2" EasingFunction="{StaticResource QuarticEaseOut}"/>
+                                        <DoubleAnimation Storyboard.TargetName="scaleTransform" Storyboard.TargetProperty="ScaleY" To="1.05" Duration="0:0:0.2" EasingFunction="{StaticResource QuarticEaseOut}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </EventTrigger>
+                            <EventTrigger RoutedEvent="MouseLeave">
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="hoverOverlay" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2"/>
+                                        <DoubleAnimation Storyboard.TargetName="scaleTransform" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.2" EasingFunction="{StaticResource QuarticEaseOut}"/>
+                                        <DoubleAnimation Storyboard.TargetName="scaleTransform" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.2" EasingFunction="{StaticResource QuarticEaseOut}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </EventTrigger>
+                            <EventTrigger RoutedEvent="PreviewMouseDown">
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="scaleTransform" Storyboard.TargetProperty="ScaleX" To="0.95" Duration="0:0:0.1"/>
+                                        <DoubleAnimation Storyboard.TargetName="scaleTransform" Storyboard.TargetProperty="ScaleY" To="0.95" Duration="0:0:0.1"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </EventTrigger>
+                            <EventTrigger RoutedEvent="PreviewMouseUp">
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="scaleTransform" Storyboard.TargetProperty="ScaleX" To="1.05" Duration="0:0:0.1"/>
+                                        <DoubleAnimation Storyboard.TargetName="scaleTransform" Storyboard.TargetProperty="ScaleY" To="1.05" Duration="0:0:0.1"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </EventTrigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ComboBox override -->
+        <Style TargetType="ComboBoxItem">
+            <Setter Property="Background" Value="{DynamicResource ControlBg}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondary}"/>
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBoxItem">
+                        <Grid>
+                            <Border x:Name="bd" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}"/>
+                            <Border x:Name="hoverOverlay" Background="{DynamicResource OverlayHover}" Opacity="0"/>
+                            <Border x:Name="selectOverlay" Background="{DynamicResource OverlayActive}" Opacity="0"/>
+                            <ContentPresenter Margin="{TemplateBinding Padding}"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <EventTrigger RoutedEvent="MouseEnter">
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="hoverOverlay" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.2"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </EventTrigger>
+                            <EventTrigger RoutedEvent="MouseLeave">
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="hoverOverlay" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </EventTrigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="selectOverlay" Property="Opacity" Value="1"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Modern ScrollBar -->
+        <Style TargetType="ScrollBar">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Width" Value="12"/>
+            <Setter Property="MinWidth" Value="12"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollBar">
+                        <Grid x:Name="Bg">
+                            <!-- Track background -->
+                            <Border CornerRadius="6" Background="{DynamicResource ControlBg}" Opacity="0.6" Margin="3,2"/>
+                            <Track x:Name="PART_Track" IsDirectionReversed="true" Margin="2">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0" Height="0"/>
+                                </Track.DecreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb MinHeight="30">
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Border x:Name="ThumbBorder" CornerRadius="5" Background="{DynamicResource TextMuted}" Margin="2,1" Opacity="0.55"/>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="ThumbBorder" Property="Opacity" Value="0.9"/>
+                                                        <Setter TargetName="ThumbBorder" Property="Background" Value="{DynamicResource Accent}"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsDragging" Value="True">
+                                                        <Setter TargetName="ThumbBorder" Property="Opacity" Value="1.0"/>
+                                                        <Setter TargetName="ThumbBorder" Property="Background" Value="{DynamicResource Accent}"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0" Height="0"/>
+                                </Track.IncreaseRepeatButton>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Menu and MenuItem Styles -->
+        <Style TargetType="Menu">
+            <Setter Property="Background" Value="{DynamicResource PanelBg}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+        </Style>
+        <Style TargetType="MenuItem">
+            <Setter Property="Background" Value="{DynamicResource PanelBg}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+            <Setter Property="Padding" Value="8,4"/>
+        </Style>
+    </Window.Resources>
+
+    <Window.Triggers>
+        <EventTrigger RoutedEvent="Window.Loaded">
+            <BeginStoryboard>
+                <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="MainLayoutRoot" Storyboard.TargetProperty="Opacity" From="0.0" To="1.0" Duration="0:0:0.4">
+                        <DoubleAnimation.EasingFunction>
+                            <QuarticEase EasingMode="EaseOut" />
+                        </DoubleAnimation.EasingFunction>
+                    </DoubleAnimation>
+                </Storyboard>
+            </BeginStoryboard>
+        </EventTrigger>
+    </Window.Triggers>
+
+    <Grid x:Name="MainLayoutRoot" Opacity="0">
+        <!-- Fluid Blobs for Glassmorphism (using RadialGradientBrush) -->
+        <Grid IsHitTestVisible="False">
+            <Ellipse Width="900" Height="900" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="-300,-300,0,0">
+                <Ellipse.Fill>
+                    <RadialGradientBrush>
+                        <GradientStop Color="{DynamicResource FluidBlob1Color}" Offset="0"/>
+                        <GradientStop Color="Transparent" Offset="1"/>
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+            </Ellipse>
+            <Ellipse Width="800" Height="800" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-250,-250">
+                <Ellipse.Fill>
+                    <RadialGradientBrush>
+                        <GradientStop Color="{DynamicResource FluidBlob2Color}" Offset="0"/>
+                        <GradientStop Color="Transparent" Offset="1"/>
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+            </Ellipse>
+            <Ellipse Width="600" Height="600" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="200,50,0,0">
+                <Ellipse.Fill>
+                    <RadialGradientBrush>
+                        <GradientStop Color="{DynamicResource FluidBlob3Color}" Offset="0"/>
+                        <GradientStop Color="Transparent" Offset="1"/>
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+            </Ellipse>
+        </Grid>
+
+        <!-- Main Window Container -->
+        <Border x:Name="MainBorder" Background="Transparent">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="52"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="24"/>
+            </Grid.RowDefinitions>
+
+            <!-- TOP MENU BAR -->
+            <Menu Grid.Row="0" Background="{DynamicResource PanelBg}" Foreground="{DynamicResource TextPrimary}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
+                <MenuItem Header="_Session" Foreground="{DynamicResource TextPrimary}">
+                    <MenuItem Header="_Save Session..." Click="MenuSaveSession_Click"/>
+                    <MenuItem Header="_Load Session..." Click="MenuLoadSession_Click"/>
+                </MenuItem>
+            </Menu>
+
+            <!-- TOP NAV BAR -->
+            <Border Grid.Row="1" Background="{DynamicResource BgLevel2}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
+                <Border.Effect>
+                    <DropShadowEffect Color="{DynamicResource ShadowColor}" Opacity="0.1" BlurRadius="10" ShadowDepth="2" Direction="270"/>
+                </Border.Effect>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Logo -->
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="20,0">
+                        <iconPacks:PackIconMaterial Kind="HexagonOutline" Foreground="{DynamicResource AccentText}" Width="22" Height="22" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBlock Text="HackingCube" Foreground="{DynamicResource TextPrimary}" FontSize="16" FontWeight="Bold" VerticalAlignment="Center"/>
+                        <Border Background="{DynamicResource Accent}" CornerRadius="3" Padding="4,1" Margin="8,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="5.0" Foreground="White" FontSize="10" FontWeight="Bold"/>
+                        </Border>
+                        <!-- Info Button -->
+                        <Button x:Name="InfoBtn" Click="InfoBtn_Click" Margin="12,0,0,0" 
+                                Width="20" Height="20" Background="Transparent" BorderThickness="0" Cursor="Hand" ToolTip="Information about this tool">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Grid>
+                                        <Border x:Name="bg" Background="{TemplateBinding Background}" CornerRadius="10" BorderBrush="{DynamicResource Accent}" BorderThickness="1"/>
+                                        <Border x:Name="hoverOverlay" Background="{DynamicResource OverlayHover}" CornerRadius="10" Opacity="0"/>
+                                        <iconPacks:PackIconMaterial Kind="InformationVariant" Foreground="{DynamicResource AccentText}" Width="14" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Grid>
+                                    <ControlTemplate.Triggers>
+                                        <EventTrigger RoutedEvent="MouseEnter">
+                                            <BeginStoryboard>
+                                                <Storyboard>
+                                                    <DoubleAnimation Storyboard.TargetName="hoverOverlay" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.2"/>
+                                                </Storyboard>
+                                            </BeginStoryboard>
+                                        </EventTrigger>
+                                        <EventTrigger RoutedEvent="MouseLeave">
+                                            <BeginStoryboard>
+                                                <Storyboard>
+                                                    <DoubleAnimation Storyboard.TargetName="hoverOverlay" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2"/>
+                                                </Storyboard>
+                                            </BeginStoryboard>
+                                        </EventTrigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                    </StackPanel>
+
+                    <!-- Nav tabs -->
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <Button x:Name="NavDashboard" Style="{StaticResource NavTabActive}" Click="NavTab_Click" Tag="Dashboard">
+                            Dashboard</Button>
+                        <Button x:Name="NavRepeater" Style="{StaticResource FlatBtn}" Click="NavTab_Click" Tag="Repeater">
+                            Repeater</Button>
+                        <Button x:Name="NavIntruder" Style="{StaticResource FlatBtn}" Click="NavTab_Click" Tag="Intruder">
+                            Intruder</Button>
+                        <Button x:Name="NavProxy" Style="{StaticResource FlatBtn}" Click="NavTab_Click" Tag="Proxy">
+                            Proxy</Button>
+                        <Button x:Name="NavNetwork" Style="{StaticResource FlatBtn}" Click="NavTab_Click" Tag="Network">
+                            Network Map</Button>
+                        <Button x:Name="NavCompliance" Style="{StaticResource FlatBtn}" Click="NavTab_Click" Tag="Compliance">
+                            Compliance</Button>
+                        <Button x:Name="NavConfig" Style="{StaticResource FlatBtn}" Click="NavTab_Click" Tag="Config">
+                            Config</Button>
+                    </StackPanel>
+
+                    <!-- Status -->
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="20,0">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,24,0" VerticalAlignment="Center" ToolTip="Toggle Light/Dark Mode" Cursor="Hand">
+                            <iconPacks:PackIconMaterial Kind="WeatherNight" Foreground="{DynamicResource TextSecondary}" Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                            <CheckBox x:Name="ThemeToggleCb" Style="{StaticResource ToggleSwitch}" Checked="ThemeToggleCb_Checked" Unchecked="ThemeToggleCb_Unchecked" VerticalAlignment="Center"/>
+                            <iconPacks:PackIconMaterial Kind="WeatherSunny" Foreground="{DynamicResource TextSecondary}" Width="14" Height="14" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        
+                        <Ellipse Width="8" Height="8" Fill="{DynamicResource SuccessBrush}" Margin="0,0,6,0"/>
+                        <TextBlock Text="READY" Foreground="{DynamicResource SuccessBrush}" FontSize="11" FontWeight="Bold" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- CONTENT AREA -->
+            <Grid Grid.Row="2">
+                <!-- Page Frame for sub-pages -->
+                <Frame x:Name="PageFrame" Visibility="Collapsed" NavigationUIVisibility="Hidden"/>
+
+                <!-- Dashboard Content -->
+                <Grid x:Name="DashboardContent">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="320"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- LEFT PANEL: Scan controls -->
+                    <Border Grid.Column="0" Background="{DynamicResource BgLevel2}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,0" Margin="10" CornerRadius="12">
+                        <Border.Effect>
+                            <DropShadowEffect Color="{DynamicResource ShadowColor}" Opacity="0.15" BlurRadius="15" ShadowDepth="4" Direction="270"/>
+                        </Border.Effect>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="20">
+                            <StackPanel>
+                                <TextBlock Text="TARGET" Foreground="{DynamicResource TextMuted}" FontSize="10" FontWeight="Bold" Margin="0,0,0,8"/>
+                                <TextBox x:Name="UrlTextBox" Height="38" FontSize="13"
+                                         Text="https://" Foreground="{DynamicResource TextSecondary}" Background="{DynamicResource ControlBg}"
+                                         BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="10,0"
+                                         VerticalContentAlignment="Center">
+                                    <TextBox.Resources>
+                                        <Style TargetType="Border">
+                                            <Setter Property="CornerRadius" Value="8"/>
+                                        </Style>
+                                    </TextBox.Resources>
+                                </TextBox>
+
+                                <TextBlock Text="OPTIONS" Foreground="{DynamicResource TextMuted}" FontSize="10" FontWeight="Bold" Margin="0,18,0,8"/>
+                                <CheckBox x:Name="DeepScanCb"    Content="Deep Scan"        Style="{StaticResource ToggleSwitch}" Margin="0,4"/>
+                                <CheckBox x:Name="CompScanCb"    Content="Comprehensive"     Style="{StaticResource ToggleSwitch}" Margin="0,4"/>
+                                <CheckBox x:Name="AnonScanCb"    Content="Anonymous Mode"    Style="{StaticResource ToggleSwitch}" Margin="0,4"/>
+                                <CheckBox x:Name="HeadlessCb"    Content="Headless Crawling" Style="{StaticResource ToggleSwitch}" Margin="0,4"/>
+                                <CheckBox x:Name="HeaderFuzzCb"  Content="Header Fuzzing (Log4Shell)" Style="{StaticResource ToggleSwitch}" Margin="0,4" IsChecked="True"/>
+                                <CheckBox x:Name="DomXssCb"      Content="DOM XSS Engine"    Style="{StaticResource ToggleSwitch}" Margin="0,4" IsChecked="True"/>
+                                <CheckBox x:Name="CveMappingCb"  Content="CVE Mapping"       Style="{StaticResource ToggleSwitch}" Margin="0,4" IsChecked="True"/>
+
+                                <TextBlock Text="SCAN PROFILE" Foreground="{DynamicResource TextMuted}" FontSize="10" FontWeight="Bold" Margin="0,14,0,8"/>
+                                <ComboBox x:Name="ScanProfileCombo" Height="38" FontSize="13"
+                                          Background="{DynamicResource ControlBg}" Foreground="{DynamicResource TextPrimary}"
+                                          BorderBrush="{DynamicResource BorderBrush}" SelectedIndex="0">
+                                    <ComboBox.ItemContainerStyle>
+                                        <Style TargetType="ComboBoxItem">
+                                            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                                            <Setter Property="VerticalContentAlignment" Value="Center"/>
+                                            <Setter Property="Padding" Value="8,6"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+                                            <Setter Property="Background" Value="Transparent"/>
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="ComboBoxItem">
+                                                        <Border x:Name="ItemBorder" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsHighlighted" Value="True">
+                                                                <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource ControlBg}"/>
+                                                            </Trigger>
+                                                            <Trigger Property="IsSelected" Value="True">
+                                                                <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource ControlBg}"/>
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </ComboBox.ItemContainerStyle>
+                                    <ComboBox.Template>
+                                        <ControlTemplate TargetType="ComboBox">
+                                            <Grid>
+                                                <ToggleButton x:Name="ToggleButton" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                                              Background="{DynamicResource ControlBg}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                                                              Padding="0" Cursor="Hand">
+                                                    <ToggleButton.Template>
+                                                        <ControlTemplate TargetType="ToggleButton">
+                                                            <Border x:Name="TgBorder" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6">
+                                                                <Grid>
+                                                                    <Grid.ColumnDefinitions>
+                                                                        <ColumnDefinition Width="*"/>
+                                                                        <ColumnDefinition Width="28"/>
+                                                                    </Grid.ColumnDefinitions>
+                                                                    <ContentPresenter Grid.Column="0" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                                      Content="{Binding SelectionBoxItem, RelativeSource={RelativeSource AncestorType=ComboBox}}"
+                                                                                      ContentTemplate="{Binding SelectionBoxItemTemplate, RelativeSource={RelativeSource AncestorType=ComboBox}}"
+                                                                                      ContentTemplateSelector="{Binding ItemTemplateSelector, RelativeSource={RelativeSource AncestorType=ComboBox}}"/>
+                                                                    <Path Grid.Column="1" Data="M0,0 L4,4 L8,0" Stroke="{DynamicResource TextMuted}" StrokeThickness="1.5"
+                                                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                                </Grid>
+                                                            </Border>
+                                                            <ControlTemplate.Triggers>
+                                                                <Trigger Property="IsMouseOver" Value="True">
+                                                                    <Setter TargetName="TgBorder" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                                                                </Trigger>
+                                                            </ControlTemplate.Triggers>
+                                                        </ControlTemplate>
+                                                    </ToggleButton.Template>
+                                                </ToggleButton>
+                                                <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True" Placement="Bottom" PopupAnimation="Slide">
+                                                    <Border Background="{DynamicResource BgLevel2}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Margin="0,2,0,0">
+                                                        <Border.Effect>
+                                                            <DropShadowEffect Color="Black" Opacity="0.3" BlurRadius="12" ShadowDepth="4"/>
+                                                        </Border.Effect>
+                                                        <ScrollViewer MaxHeight="200" VerticalScrollBarVisibility="Auto">
+                                                            <ItemsPresenter/>
+                                                        </ScrollViewer>
+                                                    </Border>
+                                                </Popup>
+                                            </Grid>
+                                        </ControlTemplate>
+                                    </ComboBox.Template>
+                                    <ComboBoxItem>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <iconPacks:PackIconMaterial Kind="ShieldHalfFull" Foreground="{DynamicResource AccentText}" Width="14" Height="14" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                            <TextBlock Text="OWASP Top 10" Foreground="{DynamicResource AccentText}" FontWeight="Bold" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </ComboBoxItem>
+                                    <ComboBoxItem>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <iconPacks:PackIconMaterial Kind="Fire" Foreground="{DynamicResource CriticalBrush}" Width="14" Height="14" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                            <TextBlock Text="Full Scan" Foreground="{DynamicResource CriticalBrush}" FontWeight="Bold" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </ComboBoxItem>
+                                    <ComboBoxItem>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <iconPacks:PackIconMaterial Kind="RocketLaunch" Foreground="{DynamicResource SuccessBrush}" Width="14" Height="14" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                            <TextBlock Text="Quick Recon" Foreground="{DynamicResource SuccessBrush}" FontWeight="Bold" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </ComboBoxItem>
+                                    <ComboBoxItem>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <iconPacks:PackIconMaterial Kind="FileDocumentOutline" Foreground="{DynamicResource MediumBrush}" Width="14" Height="14" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                            <TextBlock Text="Header Analysis" Foreground="{DynamicResource MediumBrush}" FontWeight="Bold" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </ComboBoxItem>
+                                </ComboBox>
+
+                                <!-- START SCAN button -->
+                                <Button x:Name="StartBtn" Height="44" Margin="0,18,0,0" Click="StartBtn_Click" Cursor="Hand">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Grid RenderTransformOrigin="0.5,0.5">
+                                                <Grid.RenderTransform>
+                                                    <ScaleTransform x:Name="scaleTransform" ScaleX="1" ScaleY="1"/>
+                                                </Grid.RenderTransform>
+                                                <Border x:Name="bd" Background="{DynamicResource StartBtnBg}" CornerRadius="6"/>
+                                                <Border x:Name="hoverOverlay" Background="{DynamicResource StartBtnHover}" CornerRadius="6" Opacity="0"/>
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                    <iconPacks:PackIconMaterial Kind="Play" Foreground="White" Width="14" Height="14" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                                    <TextBlock Text="START SCAN" Foreground="White" FontWeight="Bold" FontSize="14" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                            </Grid>
+                                            <ControlTemplate.Triggers>
+                                                <EventTrigger RoutedEvent="MouseEnter">
+                                                    <BeginStoryboard>
+                                                        <Storyboard>
+                                                            <DoubleAnimation Storyboard.TargetName="hoverOverlay" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.2"/>
+                                                            <DoubleAnimation Storyboard.TargetName="scaleTransform" Storyboard.TargetProperty="ScaleX" To="1.03" Duration="0:0:0.2" EasingFunction="{StaticResource QuarticEaseOut}"/>
+                                                            <DoubleAnimation Storyboard.TargetName="scaleTransform" Storyboard.TargetProperty="ScaleY" To="1.03" Duration="0:0:0.2" EasingFunction="{StaticResource QuarticEaseOut}"/>
+                                                        </Storyboard>
+                                                    </BeginStoryboard>
+                                                </EventTrigger>
+                                                <EventTrigger RoutedEvent="MouseLeave">
+                                                    <BeginStoryboard>
+                                                        <Storyboard>
+                                                            <DoubleAnimation Storyboard.TargetName="hoverOverlay" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2"/>
+                                                            <DoubleAnimation Storyboard.TargetName="scaleTransform" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.2" EasingFunction="{StaticResource QuarticEaseOut}"/>
+                                                            <DoubleAnimation Storyboard.TargetName="scaleTransform" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.2" EasingFunction="{StaticResource QuarticEaseOut}"/>
+                                                        </Storyboard>
+                                                    </BeginStoryboard>
+                                                </EventTrigger>
+                                                <EventTrigger RoutedEvent="PreviewMouseDown">
+                                                    <BeginStoryboard>
+                                                        <Storyboard>
+                                                            <DoubleAnimation Storyboard.TargetName="scaleTransform" Storyboard.TargetProperty="ScaleX" To="0.97" Duration="0:0:0.1"/>
+                                                            <DoubleAnimation Storyboard.TargetName="scaleTransform" Storyboard.TargetProperty="ScaleY" To="0.97" Duration="0:0:0.1"/>
+                                                        </Storyboard>
+                                                    </BeginStoryboard>
+                                                </EventTrigger>
+                                                <EventTrigger RoutedEvent="PreviewMouseUp">
+                                                    <BeginStoryboard>
+                                                        <Storyboard>
+                                                            <DoubleAnimation Storyboard.TargetName="scaleTransform" Storyboard.TargetProperty="ScaleX" To="1.03" Duration="0:0:0.1"/>
+                                                            <DoubleAnimation Storyboard.TargetName="scaleTransform" Storyboard.TargetProperty="ScaleY" To="1.03" Duration="0:0:0.1"/>
+                                                        </Storyboard>
+                                                    </BeginStoryboard>
+                                                </EventTrigger>
+                                                <Trigger Property="IsEnabled" Value="False">
+                                                    <Setter TargetName="bd" Property="Background" Value="{DynamicResource ControlHover}"/>
+                                                    <Setter TargetName="bd" Property="Opacity" Value="0.5"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+
+                                <!-- STOP SCAN button -->
+                                <Button x:Name="StopBtn" Height="44" Margin="0,8,0,0" Click="StopBtn_Click" Cursor="Hand" Visibility="Collapsed">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Grid RenderTransformOrigin="0.5,0.5">
+                                                <Grid.RenderTransform>
+                                                    <ScaleTransform x:Name="scaleTransform" ScaleX="1" ScaleY="1"/>
+                                                </Grid.RenderTransform>
+                                                <Border x:Name="bd" Background="{DynamicResource StopBtnBg}" CornerRadius="6"/>
+                                                <Border x:Name="hoverOverlay" Background="{DynamicResource StopBtnHover}" CornerRadius="6" Opacity="0"/>
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                    <TextBlock Text="⏹" Foreground="White" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                                    <TextBlock Text="STOP SCAN" Foreground="White" FontWeight="Bold" FontSize="14" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                            </Grid>
+                                            <ControlTemplate.Triggers>
+                                                <EventTrigger RoutedEvent="MouseEnter">
+                                                    <BeginStoryboard>
+                                                        <Storyboard>
+                                                            <DoubleAnimation Storyboard.TargetName="hoverOverlay" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.2"/>
+                                                            <DoubleAnimation Storyboard.TargetName="scaleTransform" Storyboard.TargetProperty="ScaleX" To="1.03" Duration="0:0:0.2" EasingFunction="{StaticResource QuarticEaseOut}"/>
+                                                            <DoubleAnimation Storyboard.TargetName="scaleTransform" Storyboard.TargetProperty="ScaleY" To="1.03" Duration="0:0:0.2" EasingFunction="{StaticResource QuarticEaseOut}"/>
+                                                        </Storyboard>
+                                                    </BeginStoryboard>
+                                                </EventTrigger>
+                                                <EventTrigger RoutedEvent="MouseLeave">
+                                                    <BeginStoryboard>
+                                                        <Storyboard>
+                                                            <DoubleAnimation Storyboard.TargetName="hoverOverlay" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2"/>
+                                                            <DoubleAnimation Storyboard.TargetName="scaleTransform" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.2" EasingFunction="{StaticResource QuarticEaseOut}"/>
+                                                            <DoubleAnimation Storyboard.TargetName="scaleTransform" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.2" EasingFunction="{StaticResource QuarticEaseOut}"/>
+                                                        </Storyboard>
+                                                    </BeginStoryboard>
+                                                </EventTrigger>
+                                                <EventTrigger RoutedEvent="PreviewMouseDown">
+                                                    <BeginStoryboard>
+                                                        <Storyboard>
+                                                            <DoubleAnimation Storyboard.TargetName="scaleTransform" Storyboard.TargetProperty="ScaleX" To="0.97" Duration="0:0:0.1"/>
+                                                            <DoubleAnimation Storyboard.TargetName="scaleTransform" Storyboard.TargetProperty="ScaleY" To="0.97" Duration="0:0:0.1"/>
+                                                        </Storyboard>
+                                                    </BeginStoryboard>
+                                                </EventTrigger>
+                                                <EventTrigger RoutedEvent="PreviewMouseUp">
+                                                    <BeginStoryboard>
+                                                        <Storyboard>
+                                                            <DoubleAnimation Storyboard.TargetName="scaleTransform" Storyboard.TargetProperty="ScaleX" To="1.03" Duration="0:0:0.1"/>
+                                                            <DoubleAnimation Storyboard.TargetName="scaleTransform" Storyboard.TargetProperty="ScaleY" To="1.03" Duration="0:0:0.1"/>
+                                                        </Storyboard>
+                                                    </BeginStoryboard>
+                                                </EventTrigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+
+                                <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,18,0,12"/>
+
+                                <TextBlock Text="QUICK TARGETS" Foreground="{DynamicResource TextMuted}" FontSize="10" FontWeight="Bold" Margin="0,0,0,10"/>
+                                <StackPanel x:Name="QuickTargetsPanel"/>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Border>
+
+                    <!-- RIGHT PANEL: Results -->
+                    <Grid Grid.Column="1">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="200"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Progress bar + Stat badges -->
+                        <Border Grid.Row="0" Background="{DynamicResource StatsPanelBg}" Padding="20,14" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Margin="10,10,10,5" CornerRadius="12">
+                            <Border.Effect>
+                                <DropShadowEffect Color="{DynamicResource ShadowColor}" Opacity="0.1" BlurRadius="15" ShadowDepth="4" Direction="270"/>
+                            </Border.Effect>
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="ProgressLabel" Grid.Column="0" Text="READY — Enter a target URL to start scan"
+                                               Foreground="{DynamicResource AccentText}" FontSize="11" FontWeight="Bold" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="EstTimeText" Grid.Column="2" Text="" Foreground="{DynamicResource TextMuted}"
+                                               FontSize="10" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                                </Grid>
+                                <Grid Margin="0,8,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Button x:Name="ExportReportBtn" Grid.Column="0" Content="Export Report" Margin="0,0,15,0"
+                                            Click="ExportReport_Click" Cursor="Hand"
+                                            Foreground="White" FontSize="11" FontWeight="Bold"
+                                            Background="{DynamicResource Accent}" BorderThickness="0" Padding="12,6"/>
+                                    <Border Grid.Column="1" Background="{DynamicResource ControlBg}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="4" Height="8" VerticalAlignment="Center">
+                                        <Border x:Name="ProgressFill" Background="{DynamicResource Accent}" CornerRadius="3" Margin="-1" RenderTransformOrigin="0,0.5">
+                                            <Border.RenderTransform>
+                                                <ScaleTransform x:Name="ProgressScale" ScaleX="0"/>
+                                            </Border.RenderTransform>
+                                        </Border>
+                                    </Border>
+                                    <!-- Severity badges -->
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="15,0,0,0">
+                                        <Border Background="{DynamicResource CriticalBrush}" CornerRadius="4" Padding="8,2" Margin="2,0">
+                                            <TextBlock x:Name="CritCount" Text="0" Foreground="White" FontSize="9" FontWeight="Bold"/>
+                                        </Border>
+                                        <Border Background="{DynamicResource HighBrush}" CornerRadius="4" Padding="8,2" Margin="2,0">
+                                            <TextBlock x:Name="HighCount" Text="0" Foreground="White" FontSize="9" FontWeight="Bold"/>
+                                        </Border>
+                                        <Border Background="{DynamicResource MediumBrush}" CornerRadius="4" Padding="8,2" Margin="2,0">
+                                            <TextBlock x:Name="MedCount" Text="0" Foreground="{DynamicResource MediumTextBrush}" FontSize="9" FontWeight="Bold"/>
+                                        </Border>
+                                        <Border Background="{DynamicResource LowBrush}" CornerRadius="4" Padding="8,2" Margin="2,0">
+                                            <TextBlock x:Name="LowCount" Text="0" Foreground="White" FontSize="9" FontWeight="Bold"/>
+                                        </Border>
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- Filter buttons -->
+                                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                    <Button x:Name="FilterAll"    Content="All"      Style="{StaticResource FilterBtn}" Click="Filter_Click" Tag="All"      Margin="0,0,4,0"/>
+                                    <Button x:Name="FilterCrit"   Content="Critical" Style="{StaticResource FilterBtn}" Click="Filter_Click" Tag="Critical" Margin="0,0,4,0"/>
+                                    <Button x:Name="FilterHigh"   Content="High"     Style="{StaticResource FilterBtn}" Click="Filter_Click" Tag="High"     Margin="0,0,4,0"/>
+                                    <Button x:Name="FilterMed"    Content="Medium"   Style="{StaticResource FilterBtn}" Click="Filter_Click" Tag="Medium"   Margin="0,0,4,0"/>
+                                    <Button x:Name="FilterLow"    Content="Low"      Style="{StaticResource FilterBtn}" Click="Filter_Click" Tag="Low"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Main results area (chart + table) -->
+                        <Grid Grid.Row="1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="200"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Charts panel -->
+                            <Border Grid.Column="0" Background="{DynamicResource BgLevel2}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Margin="10,5,5,10" CornerRadius="12" Padding="16">
+                                <Border.Effect>
+                                    <DropShadowEffect Color="{DynamicResource ShadowColor}" Opacity="0.15" BlurRadius="15" ShadowDepth="4" Direction="270"/>
+                                </Border.Effect>
+                                <StackPanel>
+                                    <TextBlock Text="SEVERITY" Foreground="{DynamicResource TextMuted}" FontSize="9" FontWeight="Bold" Margin="0,0,0,10"/>
+                                    <Canvas x:Name="DonutCanvas" Width="140" Height="140" HorizontalAlignment="Center"/>
+                                    <TextBlock Text="VULN TYPES" Foreground="{DynamicResource TextMuted}" FontSize="9" FontWeight="Bold" Margin="0,20,0,10"/>
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                            <TextBlock Text="SQLi" Foreground="{DynamicResource CriticalBrush}" FontSize="9" Width="50"/>
+                                            <Border Background="{DynamicResource ControlBg}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="3" Height="8" Width="100">
+                                                <Border x:Name="BarSQLi" Background="{DynamicResource CriticalBrush}" CornerRadius="2" Width="0" HorizontalAlignment="Left" Margin="-1"/>
+                                            </Border>
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                            <TextBlock Text="XSS" Foreground="{DynamicResource HighBrush}" FontSize="9" Width="50"/>
+                                            <Border Background="{DynamicResource ControlBg}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="3" Height="8" Width="100">
+                                                <Border x:Name="BarXSS" Background="{DynamicResource HighBrush}" CornerRadius="2" Width="0" HorizontalAlignment="Left" Margin="-1"/>
+                                            </Border>
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                            <TextBlock Text="Headers" Foreground="{DynamicResource SuccessBrush}" FontSize="9" Width="50"/>
+                                            <Border Background="{DynamicResource ControlBg}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="3" Height="8" Width="100">
+                                                <Border x:Name="BarHeaders" Background="{DynamicResource SuccessBrush}" CornerRadius="2" Width="0" HorizontalAlignment="Left" Margin="-1"/>
+                                            </Border>
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="Other" Foreground="{DynamicResource AccentText}" FontSize="9" Width="50"/>
+                                            <Border Background="{DynamicResource ControlBg}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="3" Height="8" Width="100">
+                                                <Border x:Name="BarVulnSpace" Background="{DynamicResource Accent}" CornerRadius="2" Width="0" HorizontalAlignment="Left" Margin="-1"/>
+                                            </Border>
+                                        </StackPanel>
+                                    </StackPanel>
+                                    <TextBlock Text="CYBER SECTORS" Foreground="{DynamicResource TextMuted}" FontSize="9" FontWeight="Bold" Margin="0,15,0,8"/>
+                                    <Canvas Width="140" Height="90" HorizontalAlignment="Center">
+                                        <!-- Top-Left SQL -->
+                                        <Grid Canvas.Left="39" Canvas.Top="0" Width="30" Height="34">
+                                            <Path Data="M 15,0 L 30,8 L 30,26 L 15,34 L 0,26 L 0,8 Z" Fill="{DynamicResource ControlBg}" Stroke="{DynamicResource BorderBrush}" StrokeThickness="1"/>
+                                            <Path x:Name="HexSQLi" Data="M 15,0 L 30,8 L 30,26 L 15,34 L 0,26 L 0,8 Z" Fill="{DynamicResource CriticalBrush}" Opacity="0">
+                                                <Path.Effect><DropShadowEffect Color="#FF3366" BlurRadius="10" ShadowDepth="0"/></Path.Effect>
+                                            </Path>
+                                            <TextBlock Text="SQL" FontSize="8" FontWeight="Bold" Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            <TextBlock x:Name="HexTextSQLi" Text="SQL" FontSize="8" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0"/>
+                                        </Grid>
+                                        <!-- Top-Right XSS -->
+                                        <Grid Canvas.Left="71" Canvas.Top="0" Width="30" Height="34">
+                                            <Path Data="M 15,0 L 30,8 L 30,26 L 15,34 L 0,26 L 0,8 Z" Fill="{DynamicResource ControlBg}" Stroke="{DynamicResource BorderBrush}" StrokeThickness="1"/>
+                                            <Path x:Name="HexXSS" Data="M 15,0 L 30,8 L 30,26 L 15,34 L 0,26 L 0,8 Z" Fill="{DynamicResource HighBrush}" Opacity="0">
+                                                <Path.Effect><DropShadowEffect Color="#FF9933" BlurRadius="10" ShadowDepth="0"/></Path.Effect>
+                                            </Path>
+                                            <TextBlock Text="XSS" FontSize="8" FontWeight="Bold" Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            <TextBlock x:Name="HexTextXSS" Text="XSS" FontSize="8" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0"/>
+                                        </Grid>
+                                        <!-- Left DIR -->
+                                        <Grid Canvas.Left="23" Canvas.Top="27" Width="30" Height="34">
+                                            <Path Data="M 15,0 L 30,8 L 30,26 L 15,34 L 0,26 L 0,8 Z" Fill="{DynamicResource ControlBg}" Stroke="{DynamicResource BorderBrush}" StrokeThickness="1"/>
+                                            <Path x:Name="HexDir" Data="M 15,0 L 30,8 L 30,26 L 15,34 L 0,26 L 0,8 Z" Fill="{DynamicResource SuccessBrush}" Opacity="0">
+                                                <Path.Effect><DropShadowEffect Color="#2ECC71" BlurRadius="10" ShadowDepth="0"/></Path.Effect>
+                                            </Path>
+                                            <TextBlock Text="DIR" FontSize="8" FontWeight="Bold" Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            <TextBlock x:Name="HexTextDir" Text="DIR" FontSize="8" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0"/>
+                                        </Grid>
+                                        <!-- Center CORE -->
+                                        <Grid Canvas.Left="55" Canvas.Top="27" Width="30" Height="34">
+                                            <Path Data="M 15,0 L 30,8 L 30,26 L 15,34 L 0,26 L 0,8 Z" Fill="{DynamicResource ControlBg}" Stroke="{DynamicResource BorderBrush}" StrokeThickness="1"/>
+                                            <Path x:Name="HexCore" Data="M 15,0 L 30,8 L 30,26 L 15,34 L 0,26 L 0,8 Z" Fill="{DynamicResource Accent}" Opacity="0">
+                                                <Path.Effect><DropShadowEffect Color="#00CCFF" BlurRadius="10" ShadowDepth="0"/></Path.Effect>
+                                            </Path>
+                                            <TextBlock Text="CORE" FontSize="7" FontWeight="Bold" Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            <TextBlock x:Name="HexTextCore" Text="CORE" FontSize="7" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0"/>
+                                        </Grid>
+                                        <!-- Right FILE -->
+                                        <Grid Canvas.Left="87" Canvas.Top="27" Width="30" Height="34">
+                                            <Path Data="M 15,0 L 30,8 L 30,26 L 15,34 L 0,26 L 0,8 Z" Fill="{DynamicResource ControlBg}" Stroke="{DynamicResource BorderBrush}" StrokeThickness="1"/>
+                                            <Path x:Name="HexFile" Data="M 15,0 L 30,8 L 30,26 L 15,34 L 0,26 L 0,8 Z" Fill="{DynamicResource MediumBrush}" Opacity="0">
+                                                <Path.Effect><DropShadowEffect Color="#FFCC00" BlurRadius="10" ShadowDepth="0"/></Path.Effect>
+                                            </Path>
+                                            <TextBlock Text="FILE" FontSize="8" FontWeight="Bold" Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            <TextBlock x:Name="HexTextFile" Text="FILE" FontSize="8" FontWeight="Bold" Foreground="{DynamicResource MediumTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0"/>
+                                        </Grid>
+                                        <!-- Bottom-Left OAST -->
+                                        <Grid Canvas.Left="39" Canvas.Top="54" Width="30" Height="34">
+                                            <Path Data="M 15,0 L 30,8 L 30,26 L 15,34 L 0,26 L 0,8 Z" Fill="{DynamicResource ControlBg}" Stroke="{DynamicResource BorderBrush}" StrokeThickness="1"/>
+                                            <Path x:Name="HexOast" Data="M 15,0 L 30,8 L 30,26 L 15,34 L 0,26 L 0,8 Z" Fill="{DynamicResource CriticalBrush}" Opacity="0">
+                                                <Path.Effect><DropShadowEffect Color="#FF3366" BlurRadius="10" ShadowDepth="0"/></Path.Effect>
+                                            </Path>
+                                            <TextBlock Text="OAST" FontSize="8" FontWeight="Bold" Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            <TextBlock x:Name="HexTextOast" Text="OAST" FontSize="8" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0"/>
+                                        </Grid>
+                                        <!-- Bottom-Right TLS -->
+                                        <Grid Canvas.Left="71" Canvas.Top="54" Width="30" Height="34">
+                                            <Path Data="M 15,0 L 30,8 L 30,26 L 15,34 L 0,26 L 0,8 Z" Fill="{DynamicResource ControlBg}" Stroke="{DynamicResource BorderBrush}" StrokeThickness="1"/>
+                                            <Path x:Name="HexTLS" Data="M 15,0 L 30,8 L 30,26 L 15,34 L 0,26 L 0,8 Z" Fill="{DynamicResource SuccessBrush}" Opacity="0">
+                                                <Path.Effect><DropShadowEffect Color="#2ECC71" BlurRadius="10" ShadowDepth="0"/></Path.Effect>
+                                            </Path>
+                                            <TextBlock Text="TLS" FontSize="8" FontWeight="Bold" Foreground="{DynamicResource TextMuted}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            <TextBlock x:Name="HexTextTLS" Text="TLS" FontSize="8" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0"/>
+                                        </Grid>
+                                    </Canvas>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Results Table -->
+                            <Border Grid.Column="1" Background="{DynamicResource BgLevel2}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Margin="5,5,10,10" CornerRadius="12">
+                                <Border.Effect>
+                                    <DropShadowEffect Color="{DynamicResource ShadowColor}" Opacity="0.15" BlurRadius="15" ShadowDepth="4" Direction="270"/>
+                                </Border.Effect>
+                                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="2,4,4,4">
+                                    <ItemsControl x:Name="ResultsItemsControl" Margin="10,10,14,10">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Background="{DynamicResource BgLevel3}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" Margin="0,0,0,8" Padding="12" MouseLeftButtonUp="ResultRow_MouseLeftButtonUp" Cursor="Hand">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        
+                                                        <Border Grid.Column="0" Background="{Binding SeverityColor}" CornerRadius="4" Width="4" Margin="0,0,12,0"/>
+                                                        
+                                                        <StackPanel Grid.Column="1">
+                                                            <TextBlock Text="{Binding Title}" Foreground="{DynamicResource TextPrimary}" FontWeight="Bold" FontSize="13"/>
+                                                            <TextBlock Text="{Binding AffectedPath}" Foreground="{DynamicResource TextMuted}" FontSize="11" Margin="0,2,0,0"/>
+                                                            <TextBlock Text="{Binding Description}" Foreground="{DynamicResource TextMuted}" FontSize="11" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                                                        </StackPanel>
+                                                        
+                                                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Top">
+                                                            <Border Background="{DynamicResource ControlBg}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="4" Padding="6,2" Margin="0,0,6,0">
+                                                                <TextBlock Text="{Binding Severity}" Foreground="{Binding SeverityColor}" FontSize="10" FontWeight="Bold"/>
+                                                            </Border>
+                                                            <Border Background="{DynamicResource ControlBg}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="4" Padding="6,2">
+                                                                <TextBlock Text="{Binding CvssScore, StringFormat=CVSS {0:F1}}" Foreground="{DynamicResource TextMuted}" FontSize="10" FontWeight="Bold"/>
+                                                            </Border>
+                                                        </StackPanel>
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </Border>
+                        </Grid>
+
+                        <!-- Console Panel -->
+                        <Border Grid.Row="2" Background="{DynamicResource BgLevel3}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Margin="10,0,10,10" CornerRadius="12" ClipToBounds="True">
+                            <Border.Effect>
+                                <DropShadowEffect Color="{DynamicResource ShadowColor}" Opacity="0.15" BlurRadius="15" ShadowDepth="4" Direction="270"/>
+                            </Border.Effect>
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="28"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <Border Grid.Row="0" Background="{DynamicResource BgLevel2}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="10,0">
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="● CONSOLE" Foreground="{DynamicResource AccentText}" FontSize="10" FontWeight="Bold"/>
+                                    </StackPanel>
+                                </Border>
+                                <ScrollViewer Grid.Row="1" x:Name="ConsoleScroll" VerticalScrollBarVisibility="Auto" Padding="10,6">
+                                    <TextBlock x:Name="ConsoleOutput" FontFamily="Consolas" FontSize="11"
+                                               Foreground="{DynamicResource TextMuted}" TextWrapping="Wrap"/>
+                                </ScrollViewer>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Grid>
+            </Grid>
+
+            <!-- BOTTOM STATUS BAR -->
+            <Border Grid.Row="3" Background="{DynamicResource BgLevel2}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0">
+                <Grid Margin="16,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="TxtRequestCount" Grid.Column="0" Text="Requests: 0" Foreground="{DynamicResource TextMuted}" FontSize="11" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="2" Text="HackingCube 5.0" Foreground="{DynamicResource TextMuted}" FontSize="11" VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+        </Grid>
+        </Border>
+    </Grid>
+</Window>
