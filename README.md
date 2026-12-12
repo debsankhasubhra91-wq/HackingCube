@@ -1,6 +1,8 @@
-# HackingCube 5.0
+# HackingCube 5.0 (Hacking Cube)
 
-**Standalone Offensive Security, Web DAST & Penetration Testing Workbench** for **Windows (Desktop WPF + CLI)** and **Linux (Self-Contained x64 CLI)**.
+**Official Website & Downloads:** https://debsankhasubhra91-wq.github.io/HackingCube/
+
+**Standalone Cybersecurity, Web DAST & Penetration Testing Workbench** for **Windows (Desktop WPF + CLI)** and **Linux (Desktop Avalonia GUI + Self-Contained x64 CLI)**.
 
 Built on **.NET 8** by **Sankha Subhra Deb** (Department of Computer Applications, ICFAI University Tripura).
 

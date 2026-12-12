@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://debsankhasubhra91-wq.github.io/HackingCube/sitemap.xml
