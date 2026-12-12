@@ -55,6 +55,9 @@
   --cube-ring-1: rgba(0, 212, 255, 0.22);
   --cube-ring-2: rgba(46, 204, 113, 0.14);
   --cube-shadow: drop-shadow(0 0 24px rgba(0, 212, 255, 0.28));
+  --glare-sheen: rgba(0, 229, 255, 0.14);
+  --dock-bg: rgba(7, 14, 22, 0.86);
+  --star-trail: #00e5ff;
 
   --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
@@ -121,6 +124,9 @@
   --cube-ring-1: rgba(2, 132, 199, 0.32);
   --cube-ring-2: rgba(22, 163, 74, 0.26);
   --cube-shadow: drop-shadow(0 16px 26px rgba(14, 165, 233, 0.28));
+  --glare-sheen: rgba(255, 255, 255, 0.65);
+  --dock-bg: rgba(250, 252, 255, 0.92);
+  --star-trail: #0284c7;
   color-scheme: light;
 }
 
@@ -1496,7 +1502,7 @@ p code {
 
 /* ── Footer ───────────────────────────────────────────────────────────── */
 .footer {
-  padding: 36px 0 48px;
+  padding: 36px 0 92px;
   border-top: 1px solid var(--border);
 }
 
@@ -1544,6 +1550,331 @@ p code {
 }
 .footer-links a:hover {
   color: var(--cyan);
+}
+
+/* ── ReactBits Interactive Components & Motion ────────────────────────── */
+@property --star-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+#clickSparkCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 95;
+  pointer-events: none;
+}
+
+/* TargetCursor: Precision Reticle */
+.target-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 26px;
+  height: 26px;
+  z-index: 94;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(-100px, -100px, 0);
+  transition: width 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+              height 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.2s ease;
+  will-change: transform, width, height;
+}
+.target-cursor.visible {
+  opacity: 1;
+}
+.target-cursor .tc-dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--cyan);
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 8px var(--cyan);
+  transition: opacity 0.15s ease;
+}
+.target-cursor.locked .tc-dot {
+  opacity: 0.35;
+}
+.target-cursor .tc-corner {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-color: var(--cyan);
+  border-style: solid;
+  border-width: 0;
+  transition: border-color 0.2s ease;
+}
+.target-cursor .tc-corner.tl { top: 0; left: 0; border-top-width: 1.5px; border-left-width: 1.5px; }
+.target-cursor .tc-corner.tr { top: 0; right: 0; border-top-width: 1.5px; border-right-width: 1.5px; }
+.target-cursor .tc-corner.bl { bottom: 0; left: 0; border-bottom-width: 1.5px; border-left-width: 1.5px; }
+.target-cursor .tc-corner.br { bottom: 0; right: 0; border-bottom-width: 1.5px; border-right-width: 1.5px; }
+
+@media (hover: none), (pointer: coarse) {
+  .target-cursor { display: none !important; }
+}
+
+/* RotatingText inside Hero Title */
+.rotating-line {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.24em;
+}
+.rotating-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.12em;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.rotating-word {
+  display: inline-block;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.38s ease,
+              filter 0.38s ease;
+}
+.rotating-word.is-exiting {
+  opacity: 0;
+  filter: blur(5px);
+  transform: translateY(-45%);
+}
+.rotating-word.is-entering {
+  opacity: 0;
+  filter: blur(5px);
+  transform: translateY(45%);
+}
+
+/* TrueFocus Highlight Bar */
+.true-focus-bar {
+  position: relative;
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: 18px;
+  padding: 6px 8px;
+}
+.tf-word {
+  position: relative;
+  background: transparent;
+  border: none;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  padding: 5px 8px;
+  cursor: pointer;
+  filter: blur(1.4px);
+  opacity: 0.58;
+  transition: filter 0.32s ease, opacity 0.32s ease, color 0.25s ease;
+}
+.tf-word.active,
+.tf-word:hover {
+  filter: blur(0);
+  opacity: 1;
+  color: var(--cyan);
+}
+.tf-brackets {
+  position: absolute;
+  pointer-events: none;
+  border-radius: 4px;
+  transition: left 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+              top 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+              width 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+              height 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tf-brackets i {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border: 0 solid var(--cyan);
+}
+.tf-brackets .tl { top: 0; left: 0; border-top-width: 2px; border-left-width: 2px; }
+.tf-brackets .tr { top: 0; right: 0; border-top-width: 2px; border-right-width: 2px; }
+.tf-brackets .bl { bottom: 0; left: 0; border-bottom-width: 2px; border-left-width: 2px; }
+.tf-brackets .br { bottom: 0; right: 0; border-bottom-width: 2px; border-right-width: 2px; }
+
+/* GlareHover Diagonal Light Sweep */
+.glare-card::after {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 42%,
+    var(--glare-sheen) 50%,
+    transparent 58%
+  );
+  transform: translate3d(-45%, -10%, 0);
+  transition: opacity 0.28s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.glare-card:hover::after {
+  opacity: 1;
+  transform: translate3d(45%, 10%, 0);
+}
+
+/* StarBorder Animated Traveling Edge Glow */
+.star-border {
+  position: relative;
+}
+.star-border .star-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  z-index: 3;
+  background: conic-gradient(
+    from var(--star-angle),
+    transparent 74%,
+    var(--star-trail) 88%,
+    transparent 100%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: 0.72;
+  animation: starSpin 7s linear infinite;
+}
+@keyframes starSpin {
+  to { --star-angle: 360deg; }
+}
+
+/* PixelCard Matrix Canvas */
+.pixel-card {
+  position: relative;
+}
+.pixel-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0 !important;
+  pointer-events: none;
+  opacity: 0.35;
+  transition: opacity 0.35s ease;
+}
+.pixel-card:hover .pixel-canvas {
+  opacity: 0.9;
+}
+
+/* MagicBento Click Wave Ripple */
+.magic-ripple {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 4;
+  background: radial-gradient(circle, var(--cyan) 0%, transparent 70%);
+  opacity: 0.26;
+  transform: translate(-50%, -50%) scale(0);
+  animation: magicWave 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes magicWave {
+  to {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0;
+  }
+}
+
+/* TextPressure Characters */
+.brand-name .tp-char {
+  display: inline-block;
+  transition: transform 0.18s ease, color 0.18s ease;
+}
+
+/* Floating macOS-style Magnification Dock */
+.floating-dock {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 16px;
+  background: var(--dock-bg);
+  border: 1px solid var(--border);
+  box-shadow: var(--card-shadow);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+.dock-sep {
+  width: 1px;
+  height: 24px;
+  align-self: center;
+  background: var(--border);
+  margin: 0 2px;
+}
+.dock-item {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  background: var(--row-odd);
+  border: 1px solid var(--border-subtle);
+  text-decoration: none;
+  cursor: pointer;
+  transform-origin: bottom center;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+              color 0.18s ease,
+              border-color 0.18s ease,
+              background-color 0.18s ease;
+}
+.dock-item svg {
+  width: 17px;
+  height: 17px;
+}
+.dock-item:hover,
+.dock-item.active {
+  z-index: 2;
+  color: var(--cyan);
+  border-color: var(--border-strong);
+  background: var(--code-bg);
+}
+.dock-item::after {
+  content: attr(data-label);
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  padding: 4px 8px;
+  border-radius: 5px;
+  background: var(--bg-toast);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+.dock-item:hover::after {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+@media (max-width: 860px) {
+  .floating-dock { display: none; }
+  .footer { padding-bottom: 44px; }
 }
 
 /* ── Toast & Modal ────────────────────────────────────────────────────── */

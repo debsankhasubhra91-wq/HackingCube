@@ -670,3 +670,402 @@ if (donateBtn) {
 
 syncTierLabels();
 renderDonateState();
+
+
+/* ========================================================================
+   5. REACTBITS INTERACTIVE MOTION SUITE (Dual-Theme Dark & Light Safe)
+   ======================================================================== */
+const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// 5a. StarBorder animated perimeter ring injection
+(function initStarBorders() {
+  document.querySelectorAll(".star-border").forEach((el) => {
+    if (el.querySelector(".star-ring")) return;
+    const ring = document.createElement("span");
+    ring.className = "star-ring";
+    ring.setAttribute("aria-hidden", "true");
+    el.appendChild(ring);
+  });
+})();
+
+// 5b. ClickSpark Canvas Micro-Interaction
+(function initClickSpark() {
+  if (REDUCED_MOTION) return;
+  const canvas = document.getElementById("clickSparkCanvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = window.innerWidth * dpr;
+    canvas.height = window.innerHeight * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  window.addEventListener("resize", resize);
+
+  const sparks = [];
+  let animating = false;
+
+  window.addEventListener("pointerdown", (e) => {
+    const isLight = document.documentElement.dataset.theme === "light";
+    const palette = isLight ? ["#0284c7", "#0ea5e9", "#16a34a"] : ["#00d4ff", "#00e5ff", "#2ecc71"];
+    const count = 9;
+    const now = performance.now();
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+      sparks.push({
+        x: e.clientX,
+        y: e.clientY,
+        angle,
+        dist: 24 + Math.random() * 14,
+        color: palette[i % palette.length],
+        start: now,
+        duration: 420
+      });
+    }
+    if (!animating) {
+      animating = true;
+      requestAnimationFrame(loop);
+    }
+  }, { passive: true });
+
+  function loop(now) {
+    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const s = sparks[i];
+      const elapsed = now - s.start;
+      if (elapsed >= s.duration) {
+        sparks.splice(i, 1);
+        continue;
+      }
+      const p = elapsed / s.duration;
+      const eased = p * (2 - p);
+      const r1 = eased * s.dist;
+      const len = 10 * (1 - eased);
+      const x1 = s.x + Math.cos(s.angle) * r1;
+      const y1 = s.y + Math.sin(s.angle) * r1;
+      const x2 = s.x + Math.cos(s.angle) * (r1 + len);
+      const y2 = s.y + Math.sin(s.angle) * (r1 + len);
+
+      ctx.globalAlpha = 1 - eased;
+      ctx.strokeStyle = s.color;
+      ctx.lineWidth = 2;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    if (sparks.length > 0) {
+      requestAnimationFrame(loop);
+    } else {
+      animating = false;
+    }
+  }
+})();
+
+// 5c. TargetCursor Reticle (snaps to interactive buttons/tabs on fine-pointer desktop)
+(function initTargetCursor() {
+  if (!HAS_FINE_POINTER || REDUCED_MOTION) return;
+  const cursor = document.getElementById("targetCursor");
+  if (!cursor) return;
+
+  const TARGET_SEL = ".btn-primary, .btn-secondary, .btn-ghost, .btn-outline, .wb-tab, .pipe-step, .dock-item, .dm-tab, .tier-btn, .pill-btn, .tf-word";
+  let curX = -100, curY = -100, targetX = -100, targetY = -100;
+  let curW = 26, curH = 26, targetW = 26, targetH = 26;
+  let lockedEl = null;
+
+  document.addEventListener("pointermove", (e) => {
+    cursor.classList.add("visible");
+    const hit = e.target instanceof Element ? e.target.closest(TARGET_SEL) : null;
+    if (hit) {
+      lockedEl = hit;
+      cursor.classList.add("locked");
+      const r = hit.getBoundingClientRect();
+      targetW = r.width + 10;
+      targetH = r.height + 10;
+      targetX = r.left + r.width / 2;
+      targetY = r.top + r.height / 2;
+    } else {
+      lockedEl = null;
+      cursor.classList.remove("locked");
+      targetW = 24;
+      targetH = 24;
+      targetX = e.clientX;
+      targetY = e.clientY;
+    }
+  }, { passive: true });
+
+  document.addEventListener("pointerleave", () => cursor.classList.remove("visible"));
+
+  window.addEventListener("scroll", () => {
+    if (!lockedEl) return;
+    const r = lockedEl.getBoundingClientRect();
+    targetX = r.left + r.width / 2;
+    targetY = r.top + r.height / 2;
+  }, { passive: true });
+
+  function tick() {
+    curX += (targetX - curX) * 0.24;
+    curY += (targetY - curY) * 0.24;
+    curW += (targetW - curW) * 0.22;
+    curH += (targetH - curH) * 0.22;
+    cursor.style.width = `${curW.toFixed(1)}px`;
+    cursor.style.height = `${curH.toFixed(1)}px`;
+    cursor.style.transform = `translate3d(${(curX - curW / 2).toFixed(1)}px, ${(curY - curH / 2).toFixed(1)}px, 0)`;
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+
+// 5d. RotatingText inside Hero H1
+(function initRotatingText() {
+  const wrap = document.getElementById("heroRotating");
+  if (!wrap || REDUCED_MOTION) return;
+  const words = (wrap.dataset.words || "").split("|").map((s) => s.trim()).filter(Boolean);
+  if (words.length < 2) return;
+
+  let idx = 0;
+  let paused = false;
+  wrap.addEventListener("mouseenter", () => { paused = true; });
+  wrap.addEventListener("mouseleave", () => { paused = false; });
+
+  setInterval(() => {
+    if (paused) return;
+    const current = wrap.querySelector(".rotating-word");
+    if (!current) return;
+    idx = (idx + 1) % words.length;
+    current.classList.add("is-exiting");
+
+    setTimeout(() => {
+      const next = document.createElement("span");
+      next.className = "rotating-word is-entering";
+      next.textContent = words[idx];
+      wrap.replaceChildren(next);
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => next.classList.remove("is-entering"));
+      });
+    }, 240);
+  }, 2900);
+})();
+
+// 5e. TrueFocus Sliding Corner Brackets
+(function initTrueFocus() {
+  const bar = document.getElementById("trueFocusBar");
+  const brackets = document.getElementById("tfBrackets");
+  if (!bar || !brackets) return;
+  const words = Array.from(bar.querySelectorAll(".tf-word"));
+  if (words.length === 0) return;
+
+  let activeIdx = 0;
+  let manualPause = false;
+
+  function moveBracketsTo(wordEl) {
+    const padX = 4, padY = 2;
+    brackets.style.left = `${wordEl.offsetLeft - padX}px`;
+    brackets.style.top = `${wordEl.offsetTop - padY}px`;
+    brackets.style.width = `${wordEl.offsetWidth + padX * 2}px`;
+    brackets.style.height = `${wordEl.offsetHeight + padY * 2}px`;
+  }
+
+  function setFocus(i) {
+    activeIdx = i % words.length;
+    words.forEach((w, idx) => w.classList.toggle("active", idx === activeIdx));
+    moveBracketsTo(words[activeIdx]);
+  }
+
+  words.forEach((w, idx) => {
+    w.addEventListener("mouseenter", () => { manualPause = true; setFocus(idx); });
+    w.addEventListener("click", () => { manualPause = true; setFocus(idx); });
+  });
+  bar.addEventListener("mouseleave", () => { manualPause = false; });
+
+  window.addEventListener("resize", () => moveBracketsTo(words[activeIdx]));
+  requestAnimationFrame(() => setFocus(0));
+
+  if (!REDUCED_MOTION) {
+    setInterval(() => {
+      if (!manualPause) setFocus(activeIdx + 1);
+    }, 2600);
+  }
+})();
+
+// 5f. PixelCard Shimmer Canvas on Anti-Honeypot Card
+(function initPixelCards() {
+  document.querySelectorAll(".pixel-card").forEach((card) => {
+    const canvas = card.querySelector(".pixel-canvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const GAP = 10;
+    let pixels = [];
+    let rafId = null;
+
+    function rebuild() {
+      const r = card.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, r.width * dpr);
+      canvas.height = Math.max(1, r.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      pixels = [];
+      for (let x = 6; x < r.width; x += GAP) {
+        for (let y = 6; y < r.height; y += GAP) {
+          pixels.push({
+            x, y,
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.025 + Math.random() * 0.045,
+            size: Math.random() > 0.7 ? 3 : 2
+          });
+        }
+      }
+    }
+
+    function render() {
+      const r = card.getBoundingClientRect();
+      ctx.clearRect(0, 0, r.width, r.height);
+      const isLight = document.documentElement.dataset.theme === "light";
+      const baseRgb = isLight ? "2, 132, 199" : "46, 204, 113";
+      for (const px of pixels) {
+        px.phase += px.speed;
+        const a = Math.max(0, Math.sin(px.phase)) * 0.34;
+        if (a > 0.04) {
+          ctx.fillStyle = `rgba(${baseRgb}, ${a.toFixed(3)})`;
+          ctx.fillRect(px.x, px.y, px.size, px.size);
+        }
+      }
+      if (!REDUCED_MOTION) rafId = requestAnimationFrame(render);
+    }
+
+    const ro = new ResizeObserver(rebuild);
+    ro.observe(card);
+    rebuild();
+    render();
+  });
+})();
+
+// 5g. MagicBento Expanding Click Ripple Waves
+(function initMagicBentoRipples() {
+  if (REDUCED_MOTION) return;
+  document.querySelectorAll(".bento-card, .pipe-step").forEach((card) => {
+    card.addEventListener("pointerdown", (e) => {
+      const r = card.getBoundingClientRect();
+      const size = Math.max(r.width, r.height) * 1.6;
+      const wave = document.createElement("span");
+      wave.className = "magic-ripple";
+      wave.style.width = `${size}px`;
+      wave.style.height = `${size}px`;
+      wave.style.left = `${e.clientX - r.left}px`;
+      wave.style.top = `${e.clientY - r.top}px`;
+      card.appendChild(wave);
+      setTimeout(() => wave.remove(), 680);
+    });
+  });
+})();
+
+// 5h. Floating macOS-Style Magnification Dock + Pipeline Auto-Step
+(function initFloatingDock() {
+  const dock = document.getElementById("floatingDock");
+  if (!dock) return;
+  const items = Array.from(dock.querySelectorAll(".dock-item"));
+
+  if (HAS_FINE_POINTER && !REDUCED_MOTION) {
+    dock.addEventListener("pointermove", (e) => {
+      items.forEach((item) => {
+        const r = item.getBoundingClientRect();
+        const cx = r.left + r.width / 2;
+        const dist = Math.abs(e.clientX - cx);
+        const maxDist = 115;
+        if (dist < maxDist) {
+          const factor = Math.cos((dist / maxDist) * (Math.PI / 2));
+          const scale = 1 + 0.36 * factor;
+          const lift = -7 * factor;
+          item.style.transform = `translateY(${lift.toFixed(1)}px) scale(${scale.toFixed(3)})`;
+        } else {
+          item.style.transform = "translateY(0) scale(1)";
+        }
+      });
+    });
+
+    dock.addEventListener("pointerleave", () => {
+      items.forEach((item) => { item.style.transform = "translateY(0) scale(1)"; });
+    });
+  }
+
+  const dockThemeBtn = document.getElementById("dockThemeBtn");
+  if (dockThemeBtn) {
+    dockThemeBtn.addEventListener("click", () => {
+      const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+      applyTheme(next, true);
+    });
+  }
+
+  // Highlight active section icon in Dock while scrolling
+  const secIds = ["hero", "workbench", "capabilities", "pipeline", "download", "donate"];
+  const secObs = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      items.forEach((it) => {
+        const href = it.getAttribute("href");
+        it.classList.toggle("active", href === `#${entry.target.id}`);
+      });
+    });
+  }, { rootMargin: "-40% 0px -45% 0px" });
+
+  secIds.forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) secObs.observe(el);
+  });
+
+  // Gentle Pipeline Stepper auto-cycle while visible unless clicked
+  const pTrack = document.getElementById("pipelineTrack");
+  if (pTrack && !REDUCED_MOTION) {
+    let pPaused = false;
+    let pIdx = 0;
+    pTrack.addEventListener("mouseenter", () => { pPaused = true; });
+    pTrack.addEventListener("mouseleave", () => { pPaused = false; });
+    pipeSteps.forEach((s, idx) => s.addEventListener("click", () => { pIdx = idx; pPaused = true; }));
+    setInterval(() => {
+      if (pPaused || pipeSteps.length === 0) return;
+      pIdx = (pIdx + 1) % pipeSteps.length;
+      pipeSteps.forEach((s, idx) => s.classList.toggle("active", idx === pIdx));
+    }, 3200);
+  }
+})();
+
+// 5i. TextPressure Subtle Hover Modulation on Brand Wordmark
+(function initTextPressure() {
+  if (!HAS_FINE_POINTER || REDUCED_MOTION) return;
+  const brandName = document.querySelector(".brand-name");
+  if (!brandName) return;
+  const chars = brandName.textContent.split("");
+  brandName.textContent = "";
+  const spans = chars.map((ch) => {
+    const sp = document.createElement("span");
+    sp.className = "tp-char";
+    sp.textContent = ch;
+    brandName.appendChild(sp);
+    return sp;
+  });
+
+  brandName.addEventListener("pointermove", (e) => {
+    spans.forEach((sp) => {
+      const r = sp.getBoundingClientRect();
+      const d = Math.abs(e.clientX - (r.left + r.width / 2));
+      const prox = Math.max(0, 1 - d / 56);
+      sp.style.transform = `translateY(${(-2.5 * prox).toFixed(1)}px) scaleY(${(1 + 0.14 * prox).toFixed(2)})`;
+      sp.style.color = prox > 0.35 ? "var(--cyan)" : "";
+    });
+  });
+
+  brandName.addEventListener("pointerleave", () => {
+    spans.forEach((sp) => {
+      sp.style.transform = "";
+      sp.style.color = "";
+    });
+  });
+})();

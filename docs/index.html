@@ -13,8 +13,16 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Animated Cursor-Reactive Cyber Grid Canvas -->
+  <!-- Animated Cursor-Reactive Cyber Grid Canvas + ReactBits ClickSpark & TargetCursor -->
   <canvas id="bgGridCanvas" aria-hidden="true"></canvas>
+  <canvas id="clickSparkCanvas" aria-hidden="true"></canvas>
+  <div id="targetCursor" class="target-cursor" aria-hidden="true">
+    <span class="tc-dot"></span>
+    <span class="tc-corner tl"></span>
+    <span class="tc-corner tr"></span>
+    <span class="tc-corner bl"></span>
+    <span class="tc-corner br"></span>
+  </div>
   <div class="ambient-glow" aria-hidden="true"></div>
 
   <!-- Top Navigation -->
@@ -86,9 +94,9 @@
             <span class="mono decrypt-text" data-text="OFFENSIVE DAST // .NET 8 STANDALONE WORKBENCH" data-speed="24">OFFENSIVE DAST // .NET 8 STANDALONE WORKBENCH</span>
           </div>
 
-          <h1 class="hero-title split-reveal">
-            Scan deeper.<br />
-            <span class="text-cyan">Verify every finding.</span>
+          <h1 class="hero-title">
+            <span class="split-reveal">Scan deeper.</span><br />
+            <span class="rotating-line">Verify <span class="rotating-wrap text-cyan" id="heroRotating" data-words="every finding.|SQL &amp; NoSQLi.|HTTPS MITM.|OAST SSRF."><span class="rotating-word is-active">every finding.</span></span></span>
           </h1>
 
           <p class="hero-sub blur-reveal">
@@ -126,7 +134,7 @@
         <!-- Hero Visual: 3D Tilted Interactive Isometric Cube & Live Telemetry Card -->
         <div class="hero-visual">
           <div class="tilted-stage" id="heroTiltedStage">
-            <div class="hero-terminal-card spotlight-card" data-spotlight="rgba(0, 212, 255, 0.16)">
+            <div class="hero-terminal-card spotlight-card glare-card star-border" data-spotlight="rgba(0, 212, 255, 0.16)">
               <div class="terminal-chrome">
                 <div class="chrome-dots" aria-hidden="true">
                   <span class="dot red"></span>
@@ -223,7 +231,7 @@
           <p class="section-sub">Switch modules below to inspect how HackingCube 5.0 operates across Windows Desktop GUI and Linux headless terminals.</p>
         </div>
 
-        <div class="workbench-shell spotlight-card" data-spotlight="rgba(0, 168, 204, 0.14)">
+        <div class="workbench-shell spotlight-card star-border" data-spotlight="rgba(0, 168, 204, 0.14)">
           <div class="workbench-tabs" role="tablist" aria-label="HackingCube Modules">
             <button class="wb-tab active" role="tab" aria-selected="true" data-tab="scan">Full Scan &amp; Sectors</button>
             <button class="wb-tab" role="tab" aria-selected="false" data-tab="nosql">SQL &amp; NoSQL Engine</button>
@@ -406,10 +414,19 @@ $ ./HackingCube_5.0_linux -t https://target.local -p full \
           <span class="section-label mono decrypt-text" data-text="02 // CORE ARCHITECTURE">02 // CORE ARCHITECTURE</span>
           <h2 class="split-reveal">Engineered to kill false positives.</h2>
           <p class="section-sub">Every scanner runs inside bounded asynchronous pools and passes through two independent verification layers before appearing in your report.</p>
+          <div class="true-focus-bar mono" id="trueFocusBar" aria-label="Verification Highlights">
+            <span class="tf-brackets" id="tfBrackets" aria-hidden="true">
+              <i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i>
+            </span>
+            <button type="button" class="tf-word active">Control-Verified</button>
+            <button type="button" class="tf-word">Zero Honeypot Noise</button>
+            <button type="button" class="tf-word">MITM Intercept</button>
+            <button type="button" class="tf-word">SARIF &amp; PDF</button>
+          </div>
         </div>
 
         <div class="bento-grid">
-          <article class="bento-card bento-wide spotlight-card" data-spotlight="rgba(0, 212, 255, 0.16)">
+          <article class="bento-card bento-wide spotlight-card glare-card" data-spotlight="rgba(0, 212, 255, 0.16)">
             <div class="card-tag mono">15+ VULNERABILITY ENGINES</div>
             <h3>SQL, NoSQL, XSS, SSRF, JWT &amp; GraphQL in Parallel</h3>
             <p>Full coverage across Error/Boolean SQL Injection, Query &amp; JSON NoSQL Operator Injection, Reflected/Stored/DOM XSS, Command Injection, Path Traversal/LFI, Open Redirect, CORS, HTTP Method Tampering, Subdomain Takeover, and Weak Secrets.</p>
@@ -422,7 +439,8 @@ $ ./HackingCube_5.0_linux -t https://target.local -p full \
             </div>
           </article>
 
-          <article class="bento-card bento-tall spotlight-card" data-spotlight="rgba(46, 204, 113, 0.15)">
+          <article class="bento-card bento-tall spotlight-card glare-card pixel-card" data-spotlight="rgba(46, 204, 113, 0.15)">
+            <canvas class="pixel-canvas" aria-hidden="true"></canvas>
             <div class="card-tag mono ok">ANTI-DECEPTION</div>
             <h3>8-Test Honeypot Detector</h3>
             <p>Pre-scan behavioral probes test Phantom Paths, Response Hashes, Canary Tokens, Safe SQL Controls, Trap Headers, HTTP Method Uniformity, Latency Jitter, and DNS sinkholes in under 8 seconds.</p>
@@ -434,19 +452,19 @@ $ ./HackingCube_5.0_linux -t https://target.local -p full \
             </div>
           </article>
 
-          <article class="bento-card spotlight-card" data-spotlight="rgba(255, 153, 0, 0.16)">
+          <article class="bento-card spotlight-card glare-card" data-spotlight="rgba(255, 153, 0, 0.16)">
             <div class="card-tag mono warn">FUZZER &amp; 403 BYPASS</div>
             <h3>800+ Paths &amp; Hidden Files</h3>
             <p>Establishes a baseline soft-404 fingerprint to silence catch-all SPAs, hunts exposed <code>.env</code>, <code>.git</code>, SQL/ZIP dumps, and tests <code>X-Original-URL</code> / header 403 bypasses.</p>
           </article>
 
-          <article class="bento-card spotlight-card" data-spotlight="rgba(0, 212, 255, 0.16)">
+          <article class="bento-card spotlight-card glare-card" data-spotlight="rgba(0, 212, 255, 0.16)">
             <div class="card-tag mono">MANUAL SUITE</div>
             <h3>Repeater &amp; 4-Mode Intruder</h3>
             <p>Replay raw HTTP mutations manually or unleash multi-threaded Sniper, Battering Ram, Pitchfork, and ClusterBomb attacks with custom or built-in wordlists.</p>
           </article>
 
-          <article class="bento-card bento-full spotlight-card" data-spotlight="rgba(255, 51, 102, 0.14)">
+          <article class="bento-card bento-full spotlight-card glare-card" data-spotlight="rgba(255, 51, 102, 0.14)">
             <div class="card-tag mono crit">INFRASTRUCTURE &amp; AUDIT</div>
             <h3>CIDR Subnet Scanner, SSL/TLS Cipher Audit &amp; Executive Reports</h3>
             <p>Scan <code>/32</code> through <code>/16</code> subnets concurrently, inspect TLS protocol deprecation and HSTS posture, score security headers out of 100, and export branded PDFs, JSON, or GitHub SARIF 2.1.0 directly.</p>
@@ -540,7 +558,7 @@ $ ./HackingCube_5.0_linux -t https://target.local -p full \
 
         <div class="download-grid download-grid-3">
           <!-- Windows Card -->
-          <div class="download-card spotlight-card" data-spotlight="rgba(0, 212, 255, 0.18)">
+          <div class="download-card spotlight-card glare-card star-border" data-spotlight="rgba(0, 212, 255, 0.18)">
             <div class="dl-top">
               <div class="dl-os-badge mono">WINDOWS x64 // GUI + CLI</div>
               <span class="dl-size mono">24,753,422 bytes</span>
@@ -562,7 +580,7 @@ $ ./HackingCube_5.0_linux -t https://target.local -p full \
           </div>
 
           <!-- Linux GUI Card -->
-          <div class="download-card spotlight-card" data-spotlight="rgba(46, 204, 113, 0.16)">
+          <div class="download-card spotlight-card glare-card star-border" data-spotlight="rgba(46, 204, 113, 0.16)">
             <div class="dl-top">
               <div class="dl-os-badge linux mono">LINUX x64 // DESKTOP GUI + CLI</div>
               <span class="dl-size mono">96,242,873 bytes</span>
@@ -584,7 +602,7 @@ $ ./HackingCube_5.0_linux -t https://target.local -p full \
           </div>
 
           <!-- Linux CLI Card -->
-          <div class="download-card dl-card-span-tablet spotlight-card" data-spotlight="rgba(0, 212, 255, 0.16)">
+          <div class="download-card dl-card-span-tablet spotlight-card glare-card" data-spotlight="rgba(0, 212, 255, 0.16)">
             <div class="dl-top">
               <div class="dl-os-badge linux mono">LINUX x64 // HEADLESS CLI</div>
               <span class="dl-size mono">74,437,200 bytes</span>
@@ -684,6 +702,32 @@ $ ./HackingCube_5.0_linux -t https://target.local -p full \
       </div>
     </div>
   </footer>
+
+  <!-- ReactBits macOS-style Magnification Floating Dock (Desktop) -->
+  <nav class="floating-dock" id="floatingDock" aria-label="Quick Navigation Dock">
+    <a href="#hero" class="dock-item" data-label="Top / Hero">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/></svg>
+    </a>
+    <a href="#workbench" class="dock-item" data-label="Workbench">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+    </a>
+    <a href="#capabilities" class="dock-item" data-label="Architecture">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    </a>
+    <a href="#pipeline" class="dock-item" data-label="Pipeline">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    </a>
+    <a href="#download" class="dock-item" data-label="Downloads">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    </a>
+    <a href="#donate" class="dock-item" data-label="Donate / UPI">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+    </a>
+    <span class="dock-sep" aria-hidden="true"></span>
+    <button type="button" class="dock-item" id="dockThemeBtn" data-label="Toggle Theme">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+    </button>
+  </nav>
 
   <!-- Release / Setup Toast & Modal -->
   <div class="toast mono" id="toast" role="status" aria-live="polite"></div>
