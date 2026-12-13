@@ -7,11 +7,8 @@ const SITE_CONFIG = {
   githubRepo: "HackingCube",
   releaseTag: "v5.0.0",
 
-  // Replace with any donation links you want active (leave "" if unused)
+  // UPI donation configuration
   donate: {
-    bmcUrl: "https://buymeacoffee.com/YOUR_HANDLE",
-    kofiUrl: "https://ko-fi.com/YOUR_HANDLE",
-    sponsorsUrl: "https://github.com/sponsors/YOUR_GITHUB_USERNAME",
     upiId: "6009508840@nyes",
     upiName: "Nupur Deb"
   }
@@ -548,91 +545,34 @@ document.querySelectorAll(".dl-trigger").forEach((link) => {
   });
 });
 
-// Donate switcher
-let selectedMethod = "upi";
+// UPI Donate State
 let selectedAmt = "100";
 const donateBtn = document.getElementById("donateBtn");
 const donateDesc = document.getElementById("donateMethodDesc");
 const copyUpiBtn = document.getElementById("copyUpiBtn");
-const upiQrCard = document.getElementById("upiQrCard");
 const tierBtns = Array.from(document.querySelectorAll(".tier-btn"));
 
-const INR_TIERS = [
-  ["50", "₹50 · Coffee"],
-  ["100", "₹100 · Fuel"],
-  ["250", "₹250 · Supporter"],
-  ["Custom", "Custom"]
-];
-const USD_TIERS = [
-  ["$3", "$3 · Coffee"],
-  ["$5", "$5 · Fuel"],
-  ["$15", "$15 · Supporter"],
-  ["Custom", "Custom"]
-];
-
-function syncTierLabels() {
-  const tiers = selectedMethod === "upi" ? INR_TIERS : USD_TIERS;
-  let hasActive = false;
-  tierBtns.forEach((btn, idx) => {
-    const [val, label] = tiers[idx];
-    btn.dataset.amt = val;
-    btn.textContent = label;
-    if (btn.classList.contains("active")) {
-      selectedAmt = val;
-      hasActive = true;
-    }
-  });
-  if (!hasActive && tierBtns[1]) {
-    tierBtns[1].classList.add("active");
-    selectedAmt = tierBtns[1].dataset.amt;
-  }
-}
-
 function renderDonateState() {
-  const isUpi = selectedMethod === "upi";
   const upiParams = new URLSearchParams({
     pa: SITE_CONFIG.donate.upiId,
     pn: SITE_CONFIG.donate.upiName || "HackingCube",
     cu: "INR"
   });
-  if (isUpi && /^\d+$/.test(selectedAmt)) upiParams.set("am", selectedAmt);
+  if (/^\d+$/.test(selectedAmt)) upiParams.set("am", selectedAmt);
   const upiHref = `upi://pay?${upiParams.toString()}`;
   const upiAmtLabel = selectedAmt === "Custom" ? "Custom" : `₹${selectedAmt}`;
 
-  const labels = {
-    bmc: ["Support on Buy Me a Coffee", SITE_CONFIG.donate.bmcUrl],
-    kofi: ["Support on Ko-fi", SITE_CONFIG.donate.kofiUrl],
-    sponsors: ["Sponsor on GitHub", SITE_CONFIG.donate.sponsorsUrl],
-    upi: [selectedAmt === "Custom" ? "Pay via UPI App" : `Pay ₹${selectedAmt} via UPI App`, upiHref]
-  };
-  const [btnText, url] = labels[selectedMethod];
-  donateBtn.querySelector("span").textContent = btnText;
-  donateBtn.href = url;
-
-  if (isUpi) {
-    donateBtn.removeAttribute("target");
-    donateBtn.removeAttribute("rel");
-    if (upiQrCard) upiQrCard.classList.remove("hidden");
-    copyUpiBtn.classList.remove("hidden");
+  if (donateBtn) {
+    donateBtn.querySelector("span").textContent = selectedAmt === "Custom" ? "Pay via UPI App" : `Pay ₹${selectedAmt} via UPI App`;
+    donateBtn.href = upiHref;
+  }
+  if (copyUpiBtn) {
     copyUpiBtn.dataset.copy = SITE_CONFIG.donate.upiId;
+  }
+  if (donateDesc) {
     donateDesc.textContent = `Scan QR above or pay ${upiAmtLabel} to ${SITE_CONFIG.donate.upiId}. Zero requirement to download.`;
-  } else {
-    donateBtn.setAttribute("target", "_blank");
-    donateBtn.setAttribute("rel", "noopener");
-    if (upiQrCard) upiQrCard.classList.add("hidden");
-    copyUpiBtn.classList.add("hidden");
-    donateDesc.textContent = `Optional ${selectedAmt} contribution via ${btnText.replace("Support on ", "").replace("Sponsor on ", "")}. Zero requirement to download.`;
   }
 }
-
-document.querySelectorAll(".dm-tab").forEach((tab) => {
-  tab.addEventListener("click", () => {
-    document.querySelectorAll(".dm-tab").forEach((t) => t.classList.toggle("active", t === tab));
-    selectedMethod = tab.dataset.method;
-    syncTierLabels();
-    renderDonateState();
-  });
-});
 
 tierBtns.forEach((btn) => {
   btn.addEventListener("click", () => {
@@ -644,31 +584,17 @@ tierBtns.forEach((btn) => {
 
 if (donateBtn) {
   donateBtn.addEventListener("click", (e) => {
-    if (selectedMethod === "upi") {
-      const isMobileUpiDevice = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-      if (!isMobileUpiDevice) {
-        e.preventDefault();
-        if (navigator.clipboard) {
-          navigator.clipboard.writeText(SITE_CONFIG.donate.upiId).catch(() => {});
-        }
-        showToast(`UPI ID ${SITE_CONFIG.donate.upiId} copied — scan the QR code or paste in any UPI app.`);
-      }
-      return;
-    }
-    const activeVal = donateBtn.href;
-    if (!isConfigured(activeVal)) {
+    const isMobileUpiDevice = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    if (!isMobileUpiDevice) {
       e.preventDefault();
-      openConfigModal(
-        "OPTIONAL DONATE LINK",
-        "Add Your Donation Handle",
-        "Update your Buy Me a Coffee, Ko-fi, GitHub Sponsors, or UPI ID inside docs/app.js (SITE_CONFIG.donate) and .github/FUNDING.yml before publishing.",
-        `// In docs/app.js:\ndonate: {\n  bmcUrl: "https://buymeacoffee.com/yourhandle",\n  kofiUrl: "https://ko-fi.com/yourhandle",\n  sponsorsUrl: "https://github.com/sponsors/your-username",\n  upiId: "${SITE_CONFIG.donate.upiId}"\n}`
-      );
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(SITE_CONFIG.donate.upiId).catch(() => {});
+      }
+      showToast(`UPI ID ${SITE_CONFIG.donate.upiId} copied — scan the QR code or paste in any UPI app.`);
     }
   });
 }
 
-syncTierLabels();
 renderDonateState();
 
 

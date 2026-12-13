@@ -1358,6 +1358,39 @@ p code {
   gap: 10px;
 }
 
+.support-contact-box {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 12px;
+  margin-bottom: 16px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-code);
+  border: 1px solid var(--border);
+  font-size: 0.78rem;
+}
+.sc-label {
+  color: var(--text-muted);
+  font-weight: 700;
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+}
+.sc-mail {
+  word-break: break-all;
+  font-weight: 600;
+}
+
+.upi-only-header {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  color: var(--cyan);
+}
+
 .donate-panel {
   background: var(--bg-code);
   border: 1px solid var(--border);
