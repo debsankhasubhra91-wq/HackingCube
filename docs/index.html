@@ -83,6 +83,7 @@
       </a>
 
       <nav class="nav-links" aria-label="Primary">
+        <a href="#gallery" class="nav-link">Screenshots</a>
         <a href="#workbench" class="nav-link">Workbench</a>
         <a href="#capabilities" class="nav-link">Capabilities</a>
         <a href="#pipeline" class="nav-link">Pipeline</a>
@@ -112,6 +113,7 @@
 
     <!-- Mobile Drawer -->
     <div class="mobile-nav" id="mobileNav" hidden>
+      <a href="#gallery">App Screenshots</a>
       <a href="#workbench">Workbench</a>
       <a href="#capabilities">Capabilities</a>
       <a href="#pipeline">Pipeline</a>
@@ -258,6 +260,34 @@
         <span>PCI-DSS v4.0 + HIPAA + OWASP</span><em>/</em>
       </div>
     </div>
+
+    <!-- Live App Interface Showcase (Theme-Synced LTR Marquee) -->
+    <section class="section gallery-section" id="gallery">
+      <div class="container">
+        <div class="gallery-head-row">
+          <div class="section-head gallery-head-copy">
+            <span class="section-label mono decrypt-text" data-text="APP INTERFACE // LIVE SCREENSHOTS">APP INTERFACE // LIVE SCREENSHOTS</span>
+            <h2 class="split-reveal">Real Desktop UI in Dark &amp; Light Mode.</h2>
+            <p class="section-sub">Every screen below comes directly from HackingCube 5.0. Toggle the site theme at the top right to switch all screenshots between Dark and Light mode live, or click any screen to inspect full-size.</p>
+          </div>
+
+          <div class="gallery-controls">
+            <div class="gallery-theme-pill mono" id="galleryThemePill">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span id="galleryThemeLabel">DARK MODE PREVIEW</span>
+            </div>
+            <div class="gallery-btn-group">
+              <button type="button" class="btn-outline btn-sm" id="galleryPauseBtn" aria-pressed="false">Pause Scroll</button>
+              <button type="button" class="btn-ghost btn-sm" id="galleryInspectBtn">Inspect All (8)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="gallery-marquee" id="galleryMarquee" aria-label="HackingCube 5.0 Desktop Screenshots Scrolling Left to Right">
+        <div class="gallery-track" id="galleryTrack"></div>
+      </div>
+    </section>
 
     <!-- Interactive Workbench Explorer -->
     <section class="section" id="workbench">
@@ -736,6 +766,7 @@ $ ./HackingCube_5.0_linux -t https://target.local -p full \
           <strong>HackingCube 5.0</strong> — Built by Sankha Subhra Deb · Department of Computer Applications, ICFAI University Tripura
         </div>
         <div class="footer-links mono">
+          <a href="#gallery">Screenshots</a>
           <a href="#workbench">Workbench</a>
           <a href="#capabilities">Capabilities</a>
           <a href="#download">Releases</a>
@@ -749,6 +780,9 @@ $ ./HackingCube_5.0_linux -t https://target.local -p full \
   <nav class="floating-dock" id="floatingDock" aria-label="Quick Navigation Dock">
     <a href="#hero" class="dock-item" data-label="Top / Hero">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/></svg>
+    </a>
+    <a href="#gallery" class="dock-item" data-label="Screenshots">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 20"/></svg>
     </a>
     <a href="#workbench" class="dock-item" data-label="Workbench">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
@@ -786,6 +820,37 @@ $ ./HackingCube_5.0_linux -t https://target.local -p full \
       <div class="modal-foot">
         <button class="btn-outline btn-sm" id="modalCopyBtn">Copy Release Path</button>
         <button class="btn-primary btn-sm" id="modalOkBtn">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screenshot Inspection Lightbox -->
+  <div class="modal-backdrop lightbox-backdrop" id="screenshotLightbox" hidden>
+    <div class="lightbox-card spotlight-card" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
+      <div class="lightbox-head">
+        <div class="lightbox-meta-left">
+          <span class="mono link-cyan" id="lightboxCounter">01 / 08</span>
+          <span class="lightbox-theme-tag mono" id="lightboxThemeBadge">DARK MODE</span>
+        </div>
+        <div class="lightbox-head-actions">
+          <button type="button" class="btn-outline btn-sm" id="lightboxThemeBtn">Switch to Light Mode</button>
+          <button type="button" class="modal-close lightbox-close" id="lightboxCloseBtn" aria-label="Close Screenshot Preview">✕</button>
+        </div>
+      </div>
+
+      <div class="lightbox-stage">
+        <img src="assets/screenshots/dark-1.png" alt="" id="lightboxImg" class="lightbox-img" />
+      </div>
+
+      <div class="lightbox-foot">
+        <div class="lightbox-caption">
+          <h3 id="lightboxTitle">Dashboard Overview</h3>
+          <p id="lightboxDesc"></p>
+        </div>
+        <div class="lightbox-nav">
+          <button type="button" class="btn-outline btn-sm" id="lightboxPrevBtn" aria-label="Previous Screenshot">&lt;- Prev</button>
+          <button type="button" class="btn-primary btn-sm" id="lightboxNextBtn" aria-label="Next Screenshot">Next -&gt;</button>
+        </div>
       </div>
     </div>
   </div>

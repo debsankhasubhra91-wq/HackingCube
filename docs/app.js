@@ -44,6 +44,10 @@ function applyTheme(theme, persist = true) {
   if (persist) {
     try { localStorage.setItem("hkcube_theme", mode); } catch { }
   }
+
+  if (typeof window.syncGalleryTheme === "function") {
+    window.syncGalleryTheme(mode);
+  }
 }
 
 (function initTheme() {
@@ -931,7 +935,7 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
   }
 
   // Highlight active section icon in Dock while scrolling
-  const secIds = ["hero", "workbench", "capabilities", "pipeline", "download", "donate"];
+  const secIds = ["hero", "gallery", "workbench", "capabilities", "pipeline", "download", "donate"];
   const secObs = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       if (!entry.isIntersecting) return;
@@ -994,4 +998,281 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
       sp.style.color = "";
     });
   });
+})();
+
+/* ========================================================================
+   6. LIVE APP SCREENSHOT SHOWCASE (Theme-Synced LTR Marquee + Lightbox)
+   ======================================================================== */
+(function initScreenshotGallery() {
+  const track = document.getElementById("galleryTrack");
+  const marquee = document.getElementById("galleryMarquee");
+  if (!track || !marquee) return;
+
+  const SLIDES = [
+    {
+      num: "01 // DASHBOARD",
+      title: "Full Scan & Cyber Sectors",
+      desc: "Severity breakdown donut, cyber sector matrix, scan profile selector & live verification console.",
+      dark: "assets/screenshots/dark-1.png",
+      light: "assets/screenshots/light-1.png"
+    },
+    {
+      num: "02 // INVESTIGATOR",
+      title: "Vulnerability Findings Investigator",
+      desc: "Detailed CVSS & confidence badges, anti-honeypot verification trace, cURL export & Python PoC generator.",
+      dark: "assets/screenshots/dark-2.png",
+      light: "assets/screenshots/light-2.png"
+    },
+    {
+      num: "03 // REPEATER",
+      title: "Payload Repeater",
+      desc: "Craft and replay custom HTTP requests with header/body editing, millisecond timing & one-click Intruder handoff.",
+      dark: "assets/screenshots/dark-3.png",
+      light: "assets/screenshots/light-3.png"
+    },
+    {
+      num: "04 // INTRUDER",
+      title: "Automated Intruder & Fuzzer",
+      desc: "Sniper, Pitchfork & Cluster Bomb attacks using §payload§ markers, encoders, wordlists & Response Diff.",
+      dark: "assets/screenshots/dark-4.png",
+      light: "assets/screenshots/light-4.png"
+    },
+    {
+      num: "05 // PROXY",
+      title: "Intercepting HTTPS MITM Proxy",
+      desc: "Capture browser traffic on 127.0.0.1:8081 with Forward/Drop controls, root CA installer & raw HTTP inspector.",
+      dark: "assets/screenshots/dark-5.png",
+      light: "assets/screenshots/light-5.png"
+    },
+    {
+      num: "06 // NETWORK MAP",
+      title: "CIDR Infrastructure & Subnet Auditor",
+      desc: "Multi-threaded async port sweeping, live host discovery, latency probing & service banner fingerprinting.",
+      dark: "assets/screenshots/dark-6.png",
+      light: "assets/screenshots/light-6.png"
+    },
+    {
+      num: "07 // COMPLIANCE",
+      title: "Regulatory Compliance Audit",
+      desc: "Maps findings against PCI-DSS v4.0, HIPAA, OWASP Top 10, CIS, ISO 27001 & SOC 2 Type II with PDF export.",
+      dark: "assets/screenshots/dark-7.png",
+      light: "assets/screenshots/light-7.png"
+    },
+    {
+      num: "08 // CONFIG",
+      title: "Global Scanner Configuration",
+      desc: "Tune concurrent request limits, delay throttling, global auth headers/session cookies & custom fuzzing wordlists.",
+      dark: "assets/screenshots/dark-8.png",
+      light: "assets/screenshots/light-8.png"
+    }
+  ];
+
+  const initialMode = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+  let activeIndex = 0;
+
+  function makeCard(slide, idx, isClone) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "shot-card spotlight-card glare-card";
+    btn.dataset.index = String(idx);
+    btn.dataset.spotlight = "rgba(0, 212, 255, 0.16)";
+    btn.setAttribute("aria-label", `Inspect ${slide.title} screenshot`);
+    if (isClone) {
+      btn.setAttribute("aria-hidden", "true");
+      btn.tabIndex = -1;
+    }
+
+    const frame = document.createElement("div");
+    frame.className = "shot-frame";
+
+    const img = document.createElement("img");
+    img.className = "shot-img";
+    img.dataset.dark = slide.dark;
+    img.dataset.light = slide.light;
+    img.src = initialMode === "light" ? slide.light : slide.dark;
+    img.alt = isClone ? "" : `HackingCube 5.0 ${slide.title} (${initialMode} mode)`;
+    img.loading = isClone ? "lazy" : "eager";
+    img.decoding = "async";
+
+    const zoomBadge = document.createElement("span");
+    zoomBadge.className = "shot-zoom-badge mono";
+    zoomBadge.textContent = "Inspect ->";
+
+    frame.appendChild(img);
+    frame.appendChild(zoomBadge);
+
+    const meta = document.createElement("div");
+    meta.className = "shot-meta";
+
+    const num = document.createElement("span");
+    num.className = "shot-num mono";
+    num.textContent = slide.num;
+
+    const title = document.createElement("h3");
+    title.className = "shot-title";
+    title.textContent = slide.title;
+
+    const desc = document.createElement("p");
+    desc.className = "shot-desc";
+    desc.textContent = slide.desc;
+
+    meta.appendChild(num);
+    meta.appendChild(title);
+    meta.appendChild(desc);
+
+    btn.appendChild(frame);
+    btn.appendChild(meta);
+
+    if (HAS_FINE_POINTER && !REDUCED_MOTION) {
+      btn.addEventListener("pointermove", (e) => {
+        const r = btn.getBoundingClientRect();
+        const nx = (e.clientX - r.left) / r.width - 0.5;
+        const ny = (e.clientY - r.top) / r.height - 0.5;
+        btn.style.setProperty("--mx", `${(nx + 0.5) * 100}%`);
+        btn.style.setProperty("--my", `${(ny + 0.5) * 100}%`);
+        btn.style.transform = `perspective(900px) rotateX(${(-ny * 5.5).toFixed(2)}deg) rotateY(${(nx * 6.5).toFixed(2)}deg) translateY(-4px)`;
+      });
+      btn.addEventListener("pointerleave", () => {
+        btn.style.transform = "";
+      });
+    }
+
+    btn.addEventListener("click", () => openLightbox(idx));
+    return btn;
+  }
+
+  // Render 8 primary cards + 8 seamless loop clones for continuous Left-to-Right scroll
+  const frag = document.createDocumentFragment();
+  SLIDES.forEach((s, i) => frag.appendChild(makeCard(s, i, false)));
+  SLIDES.forEach((s, i) => frag.appendChild(makeCard(s, i, true)));
+  track.appendChild(frag);
+
+  // Lightbox elements & handlers
+  const lightbox = document.getElementById("screenshotLightbox");
+  const lbImg = document.getElementById("lightboxImg");
+  const lbCounter = document.getElementById("lightboxCounter");
+  const lbThemeBadge = document.getElementById("lightboxThemeBadge");
+  const lbThemeBtn = document.getElementById("lightboxThemeBtn");
+  const lbTitle = document.getElementById("lightboxTitle");
+  const lbDesc = document.getElementById("lightboxDesc");
+  const lbClose = document.getElementById("lightboxCloseBtn");
+  const lbPrev = document.getElementById("lightboxPrevBtn");
+  const lbNext = document.getElementById("lightboxNextBtn");
+
+  function renderLightbox(index) {
+    activeIndex = (index + SLIDES.length) % SLIDES.length;
+    const slide = SLIDES[activeIndex];
+    const mode = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+    if (lbImg) {
+      lbImg.src = mode === "light" ? slide.light : slide.dark;
+      lbImg.alt = `HackingCube 5.0 ${slide.title} (${mode} mode)`;
+    }
+    if (lbCounter) lbCounter.textContent = `${String(activeIndex + 1).padStart(2, "0")} / ${String(SLIDES.length).padStart(2, "0")}  //  ${slide.num.split("//")[1].trim()}`;
+    if (lbThemeBadge) lbThemeBadge.textContent = mode === "light" ? "LIGHT MODE" : "DARK MODE";
+    if (lbThemeBtn) lbThemeBtn.textContent = mode === "light" ? "Switch to Dark Mode" : "Switch to Light Mode";
+    if (lbTitle) lbTitle.textContent = slide.title;
+    if (lbDesc) lbDesc.textContent = slide.desc;
+  }
+
+  function openLightbox(index) {
+    if (!lightbox) return;
+    renderLightbox(index);
+    lightbox.hidden = false;
+    marquee.classList.add("is-paused");
+    document.body.style.overflow = "hidden";
+    lbClose?.focus();
+  }
+
+  function closeLightbox() {
+    if (!lightbox || lightbox.hidden) return;
+    lightbox.hidden = true;
+    document.body.style.overflow = "";
+    const pauseBtn = document.getElementById("galleryPauseBtn");
+    if (pauseBtn?.getAttribute("aria-pressed") !== "true") {
+      marquee.classList.remove("is-paused");
+    }
+  }
+
+  lbClose?.addEventListener("click", closeLightbox);
+  lbPrev?.addEventListener("click", () => renderLightbox(activeIndex - 1));
+  lbNext?.addEventListener("click", () => renderLightbox(activeIndex + 1));
+  lbThemeBtn?.addEventListener("click", () => {
+    const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+    applyTheme(next, true);
+  });
+  lightbox?.addEventListener("click", (e) => {
+    if (e.target === lightbox) closeLightbox();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (!lightbox || lightbox.hidden) return;
+    if (e.key === "Escape") closeLightbox();
+    else if (e.key === "ArrowLeft") renderLightbox(activeIndex - 1);
+    else if (e.key === "ArrowRight") renderLightbox(activeIndex + 1);
+  });
+
+  // Pause / Resume + Inspect buttons
+  const pauseBtn = document.getElementById("galleryPauseBtn");
+  pauseBtn?.addEventListener("click", () => {
+    const paused = marquee.classList.toggle("is-paused");
+    pauseBtn.setAttribute("aria-pressed", String(paused));
+    pauseBtn.textContent = paused ? "Resume Scroll" : "Pause Scroll";
+  });
+
+  const inspectBtn = document.getElementById("galleryInspectBtn");
+  inspectBtn?.addEventListener("click", () => openLightbox(0));
+
+  // ReactBits ScrollVelocity effect: accelerate LTR marquee gently while scrolling page
+  if (!REDUCED_MOTION && typeof track.getAnimations === "function") {
+    let lastScrollY = window.scrollY;
+    let boostTimeout = null;
+    window.addEventListener("scroll", () => {
+      const dy = Math.abs(window.scrollY - lastScrollY);
+      lastScrollY = window.scrollY;
+      const anim = track.getAnimations()[0];
+      if (!anim) return;
+      const rate = Math.min(3.4, 1 + dy / 22);
+      try {
+        anim.playbackRate = rate;
+        clearTimeout(boostTimeout);
+        boostTimeout = setTimeout(() => {
+          try { anim.playbackRate = 1; } catch { }
+        }, 160);
+      } catch { }
+    }, { passive: true });
+  }
+
+  // Expose live theme synchronization hook called by applyTheme()
+  window.syncGalleryTheme = function (mode) {
+    const normalized = mode === "light" ? "light" : "dark";
+    track.querySelectorAll(".shot-img").forEach((img) => {
+      const nextSrc = normalized === "light" ? img.dataset.light : img.dataset.dark;
+      if (nextSrc && img.getAttribute("src") !== nextSrc) {
+        img.src = nextSrc;
+      }
+      if (img.alt) {
+        const cardTitle = img.closest(".shot-card")?.querySelector(".shot-title")?.textContent || "Screen";
+        img.alt = `HackingCube 5.0 ${cardTitle} (${normalized} mode)`;
+      }
+    });
+
+    const pillLabel = document.getElementById("galleryThemeLabel");
+    if (pillLabel) pillLabel.textContent = normalized === "light" ? "LIGHT MODE PREVIEW" : "DARK MODE PREVIEW";
+
+    if (lightbox && !lightbox.hidden) {
+      renderLightbox(activeIndex);
+    }
+  };
+
+  window.syncGalleryTheme(initialMode);
+
+  // Idle preload opposite theme screenshots so Dark <-> Light switching is instant
+  window.addEventListener("load", () => {
+    setTimeout(() => {
+      const otherMode = (document.documentElement.dataset.theme === "light") ? "dark" : "light";
+      SLIDES.forEach((s) => {
+        const pre = new Image();
+        pre.src = s[otherMode];
+      });
+    }, 1000);
+  }, { once: true });
 })();
