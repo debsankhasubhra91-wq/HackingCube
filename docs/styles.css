@@ -867,7 +867,7 @@ p code {
   100% { transform: translateX(-50%); }
 }
 
-/* ── Live App Screenshot Showcase (Right-to-Left + Proximity Auto-Zoom) ── */
+/* ── Live App Screenshot Showcase (Circular Carousel + Bounce Scatter) ─── */
 .gallery-section {
   padding-bottom: 36px;
   overflow: hidden;
@@ -878,7 +878,7 @@ p code {
   align-items: flex-end;
   justify-content: space-between;
   gap: 24px;
-  margin-bottom: 18px;
+  margin-bottom: 14px;
 }
 
 .gallery-head-copy {
@@ -916,34 +916,23 @@ p code {
 .gallery-marquee {
   position: relative;
   width: 100%;
+  height: 495px;
   overflow: hidden;
-  padding: 46px 0 50px;
   -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%);
   mask-image: linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%);
 }
 
 .gallery-track {
-  display: flex;
-  width: max-content;
-  gap: 22px;
-  animation: galleryScrollRTL 52s linear infinite;
-  will-change: transform;
-}
-
-.gallery-marquee.is-card-hover .gallery-track,
-.gallery-marquee:focus-within .gallery-track,
-.gallery-marquee.is-paused .gallery-track {
-  animation-play-state: paused;
-}
-
-@keyframes galleryScrollRTL {
-  0% { transform: translate3d(0, 0, 0); }
-  100% { transform: translate3d(-50%, 0, 0); }
+  position: relative;
+  width: 100%;
+  height: 100%;
 }
 
 .shot-card {
-  flex: 0 0 430px;
-  width: 430px;
+  position: absolute;
+  left: 0;
+  top: 46px;
+  width: 420px;
   display: flex;
   flex-direction: column;
   text-align: left;
@@ -954,27 +943,19 @@ p code {
   box-shadow: var(--card-shadow);
   color: var(--text-primary);
   cursor: pointer;
-  position: relative;
   z-index: 1;
   overflow: hidden;
-  transform-style: preserve-3d;
+  transform-origin: center center;
   will-change: transform, opacity;
-  transition: border-color 0.22s ease,
-              box-shadow 0.25s ease,
-              opacity 0.25s ease;
-}
-
-.shot-card.is-proximal {
-  border-color: rgba(0, 212, 255, 0.52);
-  box-shadow: 0 22px 48px -12px rgba(0, 212, 255, 0.28), var(--card-shadow);
+  transition: border-color 0.22s ease, box-shadow 0.25s ease;
 }
 
 .shot-card:hover,
 .shot-card:focus-visible,
 .shot-card.is-focused {
   border-color: var(--cyan);
-  box-shadow: 0 26px 56px -10px rgba(0, 212, 255, 0.36),
-              0 0 0 1px rgba(0, 212, 255, 0.28),
+  box-shadow: 0 28px 58px -12px rgba(0, 212, 255, 0.34),
+              0 0 0 1px rgba(0, 212, 255, 0.26),
               var(--card-shadow);
   outline: none;
 }
@@ -995,58 +976,7 @@ p code {
   object-fit: cover;
   object-position: top center;
   display: block;
-  transform-origin: var(--zx, 50%) var(--zy, 50%);
-  transform: scale(var(--img-scale, 1));
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
-  will-change: transform;
-}
-
-.shot-card:hover .shot-img,
-.shot-card.is-focused .shot-img {
-  --img-scale: 1.32;
-}
-
-/* Optical Lens Reticle Ring inside Screenshot Frame */
-.shot-lens {
-  position: absolute;
-  left: var(--lx, 50%);
-  top: var(--ly, 50%);
-  width: 94px;
-  height: 94px;
-  border-radius: 50%;
-  border: 1.5px solid var(--cyan);
-  background: radial-gradient(circle, rgba(0, 212, 255, 0.08) 0%, transparent 70%);
-  box-shadow: 0 0 22px rgba(0, 212, 255, 0.32), inset 0 0 14px rgba(0, 212, 255, 0.16);
-  transform: translate(-50%, -50%) scale(0.75);
-  opacity: 0;
-  pointer-events: none;
-  z-index: 3;
-  transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.shot-lens::before,
-.shot-lens::after {
-  content: "";
-  position: absolute;
-  background: var(--cyan);
-  opacity: 0.65;
-}
-.shot-lens::before {
-  left: 50%;
-  top: 50%;
-  width: 14px;
-  height: 1px;
-  transform: translate(-50%, -50%);
-}
-.shot-lens::after {
-  left: 50%;
-  top: 50%;
-  width: 1px;
-  height: 14px;
-  transform: translate(-50%, -50%);
-}
-.shot-frame:hover .shot-lens {
-  opacity: 1;
-  transform: translate(-50%, -50%) scale(1);
+  transition: opacity 0.22s ease;
 }
 
 .shot-zoom-badge {
@@ -1172,7 +1102,6 @@ p code {
   display: flex;
   align-items: center;
   justify-content: center;
-  cursor: zoom-in;
 }
 
 .lightbox-img {
@@ -1180,11 +1109,6 @@ p code {
   max-height: calc(92vh - 190px);
   object-fit: contain;
   display: block;
-  transform-origin: var(--lbx, 50%) var(--lby, 50%);
-  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.lightbox-stage:hover .lightbox-img {
-  transform: scale(1.52);
 }
 
 /* Staggered Card Entrance & Micro-Interactions */
@@ -2442,9 +2366,12 @@ p code {
   .gallery-controls {
     align-items: flex-start;
   }
+  .gallery-marquee {
+    height: 440px;
+  }
   .shot-card {
-    flex: 0 0 340px;
     width: 340px;
+    top: 38px;
   }
   .hero-grid, .wb-split, .donate-shell {
     grid-template-columns: minmax(0, 1fr);
@@ -2543,12 +2470,13 @@ p code {
     padding: 18px 16px;
   }
   .gallery-marquee {
+    height: 395px;
     -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 3%, #000 97%, transparent 100%);
     mask-image: linear-gradient(to right, transparent 0%, #000 3%, #000 97%, transparent 100%);
   }
   .shot-card {
-    flex: 0 0 288px;
     width: 288px;
+    top: 30px;
     padding: 10px;
   }
   .lightbox-foot {

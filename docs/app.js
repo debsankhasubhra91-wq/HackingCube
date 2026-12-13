@@ -1094,16 +1094,11 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
     img.loading = isClone ? "lazy" : "eager";
     img.decoding = "async";
 
-    const lens = document.createElement("span");
-    lens.className = "shot-lens";
-    lens.setAttribute("aria-hidden", "true");
-
     const zoomBadge = document.createElement("span");
     zoomBadge.className = "shot-zoom-badge mono";
-    zoomBadge.textContent = "Auto-Zoom · Click Full";
+    zoomBadge.textContent = "Inspect ->";
 
     frame.appendChild(img);
-    frame.appendChild(lens);
     frame.appendChild(zoomBadge);
 
     const meta = document.createElement("div");
@@ -1132,119 +1127,178 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
     return btn;
   }
 
-  // Render 8 primary cards + 8 seamless loop clones for continuous Right-to-Left scroll
+  // Render 8 primary cards + 8 seamless loop clones for Circular Right-to-Left Carousel
   const frag = document.createDocumentFragment();
   SLIDES.forEach((s, i) => frag.appendChild(makeCard(s, i, false)));
   SLIDES.forEach((s, i) => frag.appendChild(makeCard(s, i, true)));
   track.appendChild(frag);
 
-  // Unified ReactBits Motion Fusion:
-  // Dock Proximity Magnification + Focus Dimming + 3D TiltedCard + Cursor Optical Lens Zoom
+  // Combined ReactBits Circular Carousel (Arc Path) + Bounce Cards (Spring Side Scatter)
   const allCards = Array.from(track.querySelectorAll(".shot-card"));
+  const state = allCards.map(() => ({
+    x: 0, vx: 0,
+    y: 0, vy: 0,
+    rot: 0, vrot: 0,
+    scale: 1, vscale: 0
+  }));
+
+  let cardW = allCards[0]?.offsetWidth || 420;
+  let gap = window.innerWidth <= 600 ? 16 : (window.innerWidth <= 960 ? 20 : 26);
+  let step = cardW + gap;
+  let totalSpan = allCards.length * step;
+  let marqueeW = marquee.clientWidth || window.innerWidth;
+
+  function recalcLayout() {
+    cardW = allCards[0]?.offsetWidth || 420;
+    gap = window.innerWidth <= 600 ? 16 : (window.innerWidth <= 960 ? 20 : 26);
+    step = cardW + gap;
+    totalSpan = allCards.length * step;
+    marqueeW = marquee.clientWidth || window.innerWidth;
+  }
+  window.addEventListener("resize", recalcLayout);
+  if (typeof ResizeObserver === "function") {
+    new ResizeObserver(recalcLayout).observe(marquee);
+  }
+
+  let scrollX = 0;
+  let velocityBoost = 0;
+  let userPaused = false;
+  let marqueeActive = false;
+  let pointerX = -9999;
+  let pointerY = -9999;
+  let lastFrame = performance.now();
+
   if (HAS_FINE_POINTER && !REDUCED_MOTION) {
-    let marqueeActive = false;
-    let pointerX = -9999;
-    let pointerY = -9999;
-    let activeCard = null;
-    let rafPending = false;
-
-    function updateProximityZoom() {
-      rafPending = false;
-      const maxDist = 390;
-
-      allCards.forEach((card) => {
-        if (!marqueeActive) {
-          card.style.transform = "";
-          card.style.opacity = "";
-          card.style.zIndex = "";
-          card.classList.remove("is-proximal", "is-focused");
-          const img = card.querySelector(".shot-img");
-          if (img) img.style.removeProperty("--img-scale");
-          return;
-        }
-
-        const r = card.getBoundingClientRect();
-        const cx = r.left + r.width / 2;
-        const dist = Math.abs(pointerX - cx);
-        const factor = dist < maxDist ? Math.cos((dist / maxDist) * (Math.PI / 2)) : 0;
-
-        const isFocused = activeCard === card;
-        const scale = isFocused ? 1.14 : (1 + 0.11 * factor);
-        const lift = isFocused ? -10 : (-8 * factor);
-        let rx = 0;
-        let ry = 0;
-
-        if (isFocused) {
-          const nx = Math.max(-0.5, Math.min(0.5, (pointerX - r.left) / r.width - 0.5));
-          const ny = Math.max(-0.5, Math.min(0.5, (pointerY - r.top) / r.height - 0.5));
-          rx = -ny * 5.2;
-          ry = nx * 6.0;
-          card.style.setProperty("--mx", `${(nx + 0.5) * 100}%`);
-          card.style.setProperty("--my", `${(ny + 0.5) * 100}%`);
-
-          const frame = card.querySelector(".shot-frame");
-          const img = card.querySelector(".shot-img");
-          if (frame && img) {
-            const fr = frame.getBoundingClientRect();
-            const px = Math.max(0, Math.min(100, ((pointerX - fr.left) / fr.width) * 100));
-            const py = Math.max(0, Math.min(100, ((pointerY - fr.top) / fr.height) * 100));
-            img.style.setProperty("--zx", `${px.toFixed(1)}%`);
-            img.style.setProperty("--zy", `${py.toFixed(1)}%`);
-            img.style.setProperty("--img-scale", "1.34");
-            frame.style.setProperty("--lx", `${px.toFixed(1)}%`);
-            frame.style.setProperty("--ly", `${py.toFixed(1)}%`);
-          }
-        } else {
-          const img = card.querySelector(".shot-img");
-          if (img) {
-            const nearZoom = factor > 0.25 ? (1 + (factor - 0.25) * 0.16) : 1;
-            img.style.setProperty("--zx", "50%");
-            img.style.setProperty("--zy", "40%");
-            img.style.setProperty("--img-scale", nearZoom.toFixed(3));
-          }
-        }
-
-        card.classList.toggle("is-focused", isFocused);
-        card.classList.toggle("is-proximal", factor > 0.35);
-        card.style.zIndex = String(isFocused ? 12 : Math.round(1 + factor * 8));
-        card.style.opacity = isFocused ? "1" : (0.76 + 0.24 * factor).toFixed(2);
-        card.style.transform = `perspective(950px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(${lift.toFixed(1)}px) scale(${scale.toFixed(3)})`;
-      });
-    }
-
-    function scheduleUpdate() {
-      if (!rafPending) {
-        rafPending = true;
-        requestAnimationFrame(updateProximityZoom);
-      }
-    }
-
     marquee.addEventListener("pointermove", (e) => {
       marqueeActive = true;
       pointerX = e.clientX;
       pointerY = e.clientY;
-      const hitCard = e.target instanceof Element ? e.target.closest(".shot-card") : null;
-      activeCard = hitCard;
-      marquee.classList.toggle("is-card-hover", Boolean(hitCard));
-
-      const anim = typeof track.getAnimations === "function" ? track.getAnimations()[0] : null;
-      if (anim) {
-        try { anim.playbackRate = hitCard ? 1 : 0.32; } catch { }
-      }
-      scheduleUpdate();
     });
 
     marquee.addEventListener("pointerleave", () => {
       marqueeActive = false;
-      activeCard = null;
-      marquee.classList.remove("is-card-hover");
-      const anim = typeof track.getAnimations === "function" ? track.getAnimations()[0] : null;
-      if (anim) {
-        try { anim.playbackRate = 1; } catch { }
-      }
-      scheduleUpdate();
+      pointerX = -9999;
+      pointerY = -9999;
     });
   }
+
+  function stepCarousel(now) {
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastFrame) / 1000));
+    lastFrame = now;
+
+    const lbOpen = Boolean(lightbox && !lightbox.hidden);
+    const shouldMove = !REDUCED_MOTION && !userPaused && !marqueeActive && !lbOpen;
+
+    if (shouldMove) {
+      const baseSpeed = window.innerWidth <= 600 ? 48 : 66;
+      scrollX = (scrollX + (baseSpeed + velocityBoost) * dt) % totalSpan;
+    }
+    velocityBoost *= 0.9;
+
+    const marqueeRect = marquee.getBoundingClientRect();
+    const localPointerX = pointerX - marqueeRect.left;
+
+    // Locate closest visible card near cursor (Bounce focus trigger)
+    let focusIdx = -1;
+    let focusBaseX = 0;
+    const baseXs = new Array(allCards.length);
+    for (let i = 0; i < allCards.length; i++) {
+      const raw = (((i * step - scrollX) % totalSpan) + totalSpan) % totalSpan;
+      baseXs[i] = raw - step;
+    }
+
+    if (marqueeActive && HAS_FINE_POINTER && !REDUCED_MOTION) {
+      let bestDist = step * 0.62;
+      for (let i = 0; i < allCards.length; i++) {
+        const cx = baseXs[i] + cardW / 2;
+        const d = Math.abs(localPointerX - cx);
+        if (d < bestDist) {
+          bestDist = d;
+          focusIdx = i;
+          focusBaseX = baseXs[i];
+        }
+      }
+    }
+
+    const stiffness = 0.16;
+    const damping = 0.74;
+
+    for (let i = 0; i < allCards.length; i++) {
+      const card = allCards[i];
+      const bx = baseXs[i];
+      const cx = bx + cardW / 2;
+      const u = (cx - marqueeW / 2) / Math.max(340, marqueeW * 0.52);
+
+      // Circular Carousel rest arc geometry
+      const arcY = Math.min(66, u * u * 44);
+      const arcRot = Math.max(-10, Math.min(10, u * 6.8));
+      const arcScale = 1 - Math.min(0.08, Math.abs(u) * 0.05);
+
+      let targetPushX = 0;
+      let targetY = arcY;
+      let targetRot = arcRot;
+      let targetScale = arcScale;
+      let zIdx = Math.max(1, Math.round(10 - Math.abs(u) * 5));
+
+      if (focusIdx !== -1) {
+        if (i === focusIdx) {
+          // Focused card gives a crisp little pop-out upright
+          targetPushX = 0;
+          targetY = -20;
+          targetRot = 0;
+          targetScale = 1.055;
+          zIdx = 24;
+          card.classList.add("is-focused");
+
+          // Subtle spotlight coordinate tracking on card face (no image zoom!)
+          const r = card.getBoundingClientRect();
+          if (r.width > 0 && r.height > 0) {
+            card.style.setProperty("--mx", `${Math.max(0, Math.min(100, ((pointerX - r.left) / r.width) * 100)).toFixed(1)}%`);
+            card.style.setProperty("--my", `${Math.max(0, Math.min(100, ((pointerY - r.top) / r.height) * 100)).toFixed(1)}%`);
+          }
+        } else {
+          // Bounce Cards sibling scatter left & right
+          const rawDelta = ((bx - focusBaseX) + totalSpan * 1.5) % totalSpan - totalSpan * 0.5;
+          const side = rawDelta < 0 ? -1 : 1;
+          const slotsAway = Math.max(1, Math.abs(rawDelta) / step);
+          if (slotsAway < 3.8) {
+            targetPushX = side * (70 / Math.pow(slotsAway, 0.78));
+            targetY = arcY + 12 / Math.pow(slotsAway, 0.75);
+            targetRot = Math.max(-14, Math.min(14, arcRot + side * (5.6 / slotsAway)));
+            targetScale = Math.max(0.88, arcScale - 0.035 / slotsAway);
+          }
+          zIdx = Math.max(1, Math.round(12 - slotsAway * 2));
+          card.classList.remove("is-focused");
+        }
+      } else {
+        card.classList.remove("is-focused");
+      }
+
+      const st = state[i];
+      if (REDUCED_MOTION) {
+        st.x = targetPushX;
+        st.y = targetY;
+        st.rot = targetRot;
+        st.scale = targetScale;
+      } else {
+        st.vx = (st.vx + (targetPushX - st.x) * stiffness) * damping;
+        st.vy = (st.vy + (targetY - st.y) * stiffness) * damping;
+        st.vrot = (st.vrot + (targetRot - st.rot) * stiffness) * damping;
+        st.vscale = (st.vscale + (targetScale - st.scale) * stiffness) * damping;
+        st.x += st.vx;
+        st.y += st.vy;
+        st.rot += st.vrot;
+        st.scale += st.vscale;
+      }
+
+      const finalX = bx + st.x;
+      card.style.zIndex = String(zIdx);
+      card.style.transform = `translate3d(${finalX.toFixed(1)}px, ${st.y.toFixed(1)}px, 0) rotate(${st.rot.toFixed(2)}deg) scale(${st.scale.toFixed(3)})`;
+    }
+
+    requestAnimationFrame(stepCarousel);
+  }
+  requestAnimationFrame(stepCarousel);
 
   // Lightbox elements & handlers
   const lightbox = document.getElementById("screenshotLightbox");
@@ -1302,18 +1356,6 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
   lightbox?.addEventListener("click", (e) => {
     if (e.target === lightbox) closeLightbox();
   });
-
-  // Lightbox stage hover pan-zoom
-  const lbStage = document.querySelector(".lightbox-stage");
-  if (lbStage && lbImg && HAS_FINE_POINTER) {
-    lbStage.addEventListener("pointermove", (e) => {
-      const r = lbStage.getBoundingClientRect();
-      const px = Math.max(0, Math.min(100, ((e.clientX - r.left) / r.width) * 100));
-      const py = Math.max(0, Math.min(100, ((e.clientY - r.top) / r.height) * 100));
-      lbImg.style.setProperty("--lbx", `${px.toFixed(1)}%`);
-      lbImg.style.setProperty("--lby", `${py.toFixed(1)}%`);
-    });
-  }
   document.addEventListener("keydown", (e) => {
     if (!lightbox || lightbox.hidden) return;
     if (e.key === "Escape") closeLightbox();
@@ -1324,31 +1366,22 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
   // Pause / Resume + Inspect buttons
   const pauseBtn = document.getElementById("galleryPauseBtn");
   pauseBtn?.addEventListener("click", () => {
-    const paused = marquee.classList.toggle("is-paused");
-    pauseBtn.setAttribute("aria-pressed", String(paused));
-    pauseBtn.textContent = paused ? "Resume Scroll" : "Pause Scroll";
+    userPaused = !userPaused;
+    marquee.classList.toggle("is-paused", userPaused);
+    pauseBtn.setAttribute("aria-pressed", String(userPaused));
+    pauseBtn.textContent = userPaused ? "Resume Scroll" : "Pause Scroll";
   });
 
   const inspectBtn = document.getElementById("galleryInspectBtn");
   inspectBtn?.addEventListener("click", () => openLightbox(0));
 
-  // ReactBits ScrollVelocity effect: accelerate LTR marquee gently while scrolling page
-  if (!REDUCED_MOTION && typeof track.getAnimations === "function") {
+  // ReactBits ScrollVelocity effect: accelerate RTL carousel cleanly on vertical scroll
+  if (!REDUCED_MOTION) {
     let lastScrollY = window.scrollY;
-    let boostTimeout = null;
     window.addEventListener("scroll", () => {
       const dy = Math.abs(window.scrollY - lastScrollY);
       lastScrollY = window.scrollY;
-      const anim = track.getAnimations()[0];
-      if (!anim) return;
-      const rate = Math.min(3.4, 1 + dy / 22);
-      try {
-        anim.playbackRate = rate;
-        clearTimeout(boostTimeout);
-        boostTimeout = setTimeout(() => {
-          try { anim.playbackRate = 1; } catch { }
-        }, 160);
-      } catch { }
+      velocityBoost = Math.min(260, velocityBoost + dy * 2.4);
     }, { passive: true });
   }
 
