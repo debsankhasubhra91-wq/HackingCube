@@ -60,10 +60,12 @@
     <span class="tc-corner bl"></span>
     <span class="tc-corner br"></span>
   </div>
+  <div class="light-rays" id="lightRays" aria-hidden="true"></div>
   <div class="ambient-glow" aria-hidden="true"></div>
 
   <!-- Top Navigation -->
   <header class="topbar" id="topbar">
+    <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
     <div class="container topbar-inner">
       <a href="#hero" class="brand" aria-label="HackingCube 5.0 Home">
         <span class="brand-cube" aria-hidden="true">
@@ -261,14 +263,14 @@
       </div>
     </div>
 
-    <!-- Live App Interface Showcase (Theme-Synced LTR Marquee) -->
+    <!-- Live App Interface Showcase (Theme-Synced RTL Marquee + Proximity Auto-Zoom) -->
     <section class="section gallery-section" id="gallery">
       <div class="container">
         <div class="gallery-head-row">
           <div class="section-head gallery-head-copy">
             <span class="section-label mono decrypt-text" data-text="APP INTERFACE // LIVE SCREENSHOTS">APP INTERFACE // LIVE SCREENSHOTS</span>
             <h2 class="split-reveal">Real Desktop UI in Dark &amp; Light Mode.</h2>
-            <p class="section-sub">Every screen below comes directly from HackingCube 5.0. Toggle the site theme at the top right to switch all screenshots between Dark and Light mode live, or click any screen to inspect full-size.</p>
+            <p class="section-sub">Every screen below is captured directly from HackingCube 5.0. Move your cursor near any screenshot to zoom in automatically, switch Light/Dark theme at the top right, or click any screen to inspect full-size.</p>
           </div>
 
           <div class="gallery-controls">
@@ -284,7 +286,7 @@
         </div>
       </div>
 
-      <div class="gallery-marquee" id="galleryMarquee" aria-label="HackingCube 5.0 Desktop Screenshots Scrolling Left to Right">
+      <div class="gallery-marquee" id="galleryMarquee" aria-label="HackingCube 5.0 Desktop Screenshots Scrolling Right to Left">
         <div class="gallery-track" id="galleryTrack"></div>
       </div>
     </section>

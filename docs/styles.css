@@ -163,7 +163,32 @@ body {
   pointer-events: none;
 }
 
-/* Replicates MainWindow.xaml animated FluidBlob1/2/3 layer */
+/* Replicates MainWindow.xaml animated FluidBlob1/2/3 layer + ReactBits Volumetric LightRays */
+.light-rays {
+  position: fixed;
+  inset: -15% -10% auto;
+  height: 75vh;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.72;
+  background:
+    conic-gradient(from 195deg at 82% 8%, transparent 0deg, rgba(0, 212, 255, 0.14) 14deg, transparent 28deg, rgba(46, 204, 113, 0.09) 42deg, transparent 58deg),
+    conic-gradient(from 165deg at 22% 4%, transparent 0deg, rgba(0, 168, 204, 0.10) 18deg, transparent 36deg);
+  filter: blur(26px);
+  transform-origin: 70% 0%;
+  animation: lightRaysSweep 16s ease-in-out infinite alternate;
+}
+[data-theme="light"] .light-rays {
+  opacity: 0.85;
+  background:
+    conic-gradient(from 195deg at 82% 8%, transparent 0deg, rgba(2, 132, 199, 0.16) 14deg, transparent 28deg, rgba(22, 163, 74, 0.10) 42deg, transparent 58deg),
+    conic-gradient(from 165deg at 22% 4%, transparent 0deg, rgba(14, 165, 233, 0.13) 18deg, transparent 36deg);
+}
+@keyframes lightRaysSweep {
+  0% { transform: rotate(-2deg) scale(1); }
+  100% { transform: rotate(3.2deg) scale(1.06); }
+}
+
 .ambient-glow {
   position: fixed;
   inset: 0;
@@ -174,6 +199,20 @@ body {
     radial-gradient(560px circle at 88% 22%, var(--blob-2), transparent 62%),
     radial-gradient(600px circle at 60% 88%, var(--blob-3), transparent 64%);
   transition: background 0.35s ease;
+}
+
+.scroll-progress {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  height: 2px;
+  width: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, var(--cyan), var(--green), var(--cyan));
+  background-size: 200% 100%;
+  pointer-events: none;
+  opacity: 0.88;
 }
 
 header, main, footer {
@@ -828,9 +867,9 @@ p code {
   100% { transform: translateX(-50%); }
 }
 
-/* ── Live App Screenshot Showcase (Left-to-Right Marquee + Lightbox) ──── */
+/* ── Live App Screenshot Showcase (Right-to-Left + Proximity Auto-Zoom) ── */
 .gallery-section {
-  padding-bottom: 42px;
+  padding-bottom: 36px;
   overflow: hidden;
 }
 
@@ -839,7 +878,7 @@ p code {
   align-items: flex-end;
   justify-content: space-between;
   gap: 24px;
-  margin-bottom: 30px;
+  margin-bottom: 18px;
 }
 
 .gallery-head-copy {
@@ -878,7 +917,7 @@ p code {
   position: relative;
   width: 100%;
   overflow: hidden;
-  padding: 14px 0 22px;
+  padding: 46px 0 50px;
   -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%);
   mask-image: linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%);
 }
@@ -887,19 +926,19 @@ p code {
   display: flex;
   width: max-content;
   gap: 22px;
-  animation: galleryScrollLTR 54s linear infinite;
+  animation: galleryScrollRTL 52s linear infinite;
   will-change: transform;
 }
 
-.gallery-marquee:hover .gallery-track,
+.gallery-marquee.is-card-hover .gallery-track,
 .gallery-marquee:focus-within .gallery-track,
 .gallery-marquee.is-paused .gallery-track {
   animation-play-state: paused;
 }
 
-@keyframes galleryScrollLTR {
-  0% { transform: translate3d(-50%, 0, 0); }
-  100% { transform: translate3d(0, 0, 0); }
+@keyframes galleryScrollRTL {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
 }
 
 .shot-card {
@@ -916,17 +955,27 @@ p code {
   color: var(--text-primary);
   cursor: pointer;
   position: relative;
+  z-index: 1;
   overflow: hidden;
   transform-style: preserve-3d;
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-              border-color 0.22s ease,
-              box-shadow 0.22s ease;
+  will-change: transform, opacity;
+  transition: border-color 0.22s ease,
+              box-shadow 0.25s ease,
+              opacity 0.25s ease;
+}
+
+.shot-card.is-proximal {
+  border-color: rgba(0, 212, 255, 0.52);
+  box-shadow: 0 22px 48px -12px rgba(0, 212, 255, 0.28), var(--card-shadow);
 }
 
 .shot-card:hover,
-.shot-card:focus-visible {
+.shot-card:focus-visible,
+.shot-card.is-focused {
   border-color: var(--cyan);
-  box-shadow: 0 18px 40px -14px rgba(0, 212, 255, 0.26), var(--card-shadow);
+  box-shadow: 0 26px 56px -10px rgba(0, 212, 255, 0.36),
+              0 0 0 1px rgba(0, 212, 255, 0.28),
+              var(--card-shadow);
   outline: none;
 }
 
@@ -946,11 +995,58 @@ p code {
   object-fit: cover;
   object-position: top center;
   display: block;
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+  transform-origin: var(--zx, 50%) var(--zy, 50%);
+  transform: scale(var(--img-scale, 1));
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+  will-change: transform;
 }
 
-.shot-card:hover .shot-img {
-  transform: scale(1.028);
+.shot-card:hover .shot-img,
+.shot-card.is-focused .shot-img {
+  --img-scale: 1.32;
+}
+
+/* Optical Lens Reticle Ring inside Screenshot Frame */
+.shot-lens {
+  position: absolute;
+  left: var(--lx, 50%);
+  top: var(--ly, 50%);
+  width: 94px;
+  height: 94px;
+  border-radius: 50%;
+  border: 1.5px solid var(--cyan);
+  background: radial-gradient(circle, rgba(0, 212, 255, 0.08) 0%, transparent 70%);
+  box-shadow: 0 0 22px rgba(0, 212, 255, 0.32), inset 0 0 14px rgba(0, 212, 255, 0.16);
+  transform: translate(-50%, -50%) scale(0.75);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 3;
+  transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.shot-lens::before,
+.shot-lens::after {
+  content: "";
+  position: absolute;
+  background: var(--cyan);
+  opacity: 0.65;
+}
+.shot-lens::before {
+  left: 50%;
+  top: 50%;
+  width: 14px;
+  height: 1px;
+  transform: translate(-50%, -50%);
+}
+.shot-lens::after {
+  left: 50%;
+  top: 50%;
+  width: 1px;
+  height: 14px;
+  transform: translate(-50%, -50%);
+}
+.shot-frame:hover .shot-lens {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
 }
 
 .shot-zoom-badge {
@@ -968,6 +1064,7 @@ p code {
   transform: translateY(4px);
   transition: opacity 0.2s ease, transform 0.2s ease;
   pointer-events: none;
+  z-index: 4;
 }
 
 [data-theme="light"] .shot-zoom-badge {
@@ -1075,6 +1172,7 @@ p code {
   display: flex;
   align-items: center;
   justify-content: center;
+  cursor: zoom-in;
 }
 
 .lightbox-img {
@@ -1082,6 +1180,32 @@ p code {
   max-height: calc(92vh - 190px);
   object-fit: contain;
   display: block;
+  transform-origin: var(--lbx, 50%) var(--lby, 50%);
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.lightbox-stage:hover .lightbox-img {
+  transform: scale(1.52);
+}
+
+/* Staggered Card Entrance & Micro-Interactions */
+.stagger-item {
+  opacity: 0;
+  transform: translateY(20px) scale(0.98);
+  filter: blur(4px);
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+              filter 0.55s ease;
+}
+.stagger-item.in-view {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  filter: blur(0);
+}
+.bento-card:hover .bento-icon,
+.download-card:hover .dl-os-tag,
+.pipe-step:hover .pipe-num {
+  transform: translateY(-2px) scale(1.06);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .lightbox-foot {

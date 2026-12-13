@@ -1094,11 +1094,16 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
     img.loading = isClone ? "lazy" : "eager";
     img.decoding = "async";
 
+    const lens = document.createElement("span");
+    lens.className = "shot-lens";
+    lens.setAttribute("aria-hidden", "true");
+
     const zoomBadge = document.createElement("span");
     zoomBadge.className = "shot-zoom-badge mono";
-    zoomBadge.textContent = "Inspect ->";
+    zoomBadge.textContent = "Auto-Zoom · Click Full";
 
     frame.appendChild(img);
+    frame.appendChild(lens);
     frame.appendChild(zoomBadge);
 
     const meta = document.createElement("div");
@@ -1123,29 +1128,123 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
     btn.appendChild(frame);
     btn.appendChild(meta);
 
-    if (HAS_FINE_POINTER && !REDUCED_MOTION) {
-      btn.addEventListener("pointermove", (e) => {
-        const r = btn.getBoundingClientRect();
-        const nx = (e.clientX - r.left) / r.width - 0.5;
-        const ny = (e.clientY - r.top) / r.height - 0.5;
-        btn.style.setProperty("--mx", `${(nx + 0.5) * 100}%`);
-        btn.style.setProperty("--my", `${(ny + 0.5) * 100}%`);
-        btn.style.transform = `perspective(900px) rotateX(${(-ny * 5.5).toFixed(2)}deg) rotateY(${(nx * 6.5).toFixed(2)}deg) translateY(-4px)`;
-      });
-      btn.addEventListener("pointerleave", () => {
-        btn.style.transform = "";
-      });
-    }
-
     btn.addEventListener("click", () => openLightbox(idx));
     return btn;
   }
 
-  // Render 8 primary cards + 8 seamless loop clones for continuous Left-to-Right scroll
+  // Render 8 primary cards + 8 seamless loop clones for continuous Right-to-Left scroll
   const frag = document.createDocumentFragment();
   SLIDES.forEach((s, i) => frag.appendChild(makeCard(s, i, false)));
   SLIDES.forEach((s, i) => frag.appendChild(makeCard(s, i, true)));
   track.appendChild(frag);
+
+  // Unified ReactBits Motion Fusion:
+  // Dock Proximity Magnification + Focus Dimming + 3D TiltedCard + Cursor Optical Lens Zoom
+  const allCards = Array.from(track.querySelectorAll(".shot-card"));
+  if (HAS_FINE_POINTER && !REDUCED_MOTION) {
+    let marqueeActive = false;
+    let pointerX = -9999;
+    let pointerY = -9999;
+    let activeCard = null;
+    let rafPending = false;
+
+    function updateProximityZoom() {
+      rafPending = false;
+      const maxDist = 390;
+
+      allCards.forEach((card) => {
+        if (!marqueeActive) {
+          card.style.transform = "";
+          card.style.opacity = "";
+          card.style.zIndex = "";
+          card.classList.remove("is-proximal", "is-focused");
+          const img = card.querySelector(".shot-img");
+          if (img) img.style.removeProperty("--img-scale");
+          return;
+        }
+
+        const r = card.getBoundingClientRect();
+        const cx = r.left + r.width / 2;
+        const dist = Math.abs(pointerX - cx);
+        const factor = dist < maxDist ? Math.cos((dist / maxDist) * (Math.PI / 2)) : 0;
+
+        const isFocused = activeCard === card;
+        const scale = isFocused ? 1.14 : (1 + 0.11 * factor);
+        const lift = isFocused ? -10 : (-8 * factor);
+        let rx = 0;
+        let ry = 0;
+
+        if (isFocused) {
+          const nx = Math.max(-0.5, Math.min(0.5, (pointerX - r.left) / r.width - 0.5));
+          const ny = Math.max(-0.5, Math.min(0.5, (pointerY - r.top) / r.height - 0.5));
+          rx = -ny * 5.2;
+          ry = nx * 6.0;
+          card.style.setProperty("--mx", `${(nx + 0.5) * 100}%`);
+          card.style.setProperty("--my", `${(ny + 0.5) * 100}%`);
+
+          const frame = card.querySelector(".shot-frame");
+          const img = card.querySelector(".shot-img");
+          if (frame && img) {
+            const fr = frame.getBoundingClientRect();
+            const px = Math.max(0, Math.min(100, ((pointerX - fr.left) / fr.width) * 100));
+            const py = Math.max(0, Math.min(100, ((pointerY - fr.top) / fr.height) * 100));
+            img.style.setProperty("--zx", `${px.toFixed(1)}%`);
+            img.style.setProperty("--zy", `${py.toFixed(1)}%`);
+            img.style.setProperty("--img-scale", "1.34");
+            frame.style.setProperty("--lx", `${px.toFixed(1)}%`);
+            frame.style.setProperty("--ly", `${py.toFixed(1)}%`);
+          }
+        } else {
+          const img = card.querySelector(".shot-img");
+          if (img) {
+            const nearZoom = factor > 0.25 ? (1 + (factor - 0.25) * 0.16) : 1;
+            img.style.setProperty("--zx", "50%");
+            img.style.setProperty("--zy", "40%");
+            img.style.setProperty("--img-scale", nearZoom.toFixed(3));
+          }
+        }
+
+        card.classList.toggle("is-focused", isFocused);
+        card.classList.toggle("is-proximal", factor > 0.35);
+        card.style.zIndex = String(isFocused ? 12 : Math.round(1 + factor * 8));
+        card.style.opacity = isFocused ? "1" : (0.76 + 0.24 * factor).toFixed(2);
+        card.style.transform = `perspective(950px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(${lift.toFixed(1)}px) scale(${scale.toFixed(3)})`;
+      });
+    }
+
+    function scheduleUpdate() {
+      if (!rafPending) {
+        rafPending = true;
+        requestAnimationFrame(updateProximityZoom);
+      }
+    }
+
+    marquee.addEventListener("pointermove", (e) => {
+      marqueeActive = true;
+      pointerX = e.clientX;
+      pointerY = e.clientY;
+      const hitCard = e.target instanceof Element ? e.target.closest(".shot-card") : null;
+      activeCard = hitCard;
+      marquee.classList.toggle("is-card-hover", Boolean(hitCard));
+
+      const anim = typeof track.getAnimations === "function" ? track.getAnimations()[0] : null;
+      if (anim) {
+        try { anim.playbackRate = hitCard ? 1 : 0.32; } catch { }
+      }
+      scheduleUpdate();
+    });
+
+    marquee.addEventListener("pointerleave", () => {
+      marqueeActive = false;
+      activeCard = null;
+      marquee.classList.remove("is-card-hover");
+      const anim = typeof track.getAnimations === "function" ? track.getAnimations()[0] : null;
+      if (anim) {
+        try { anim.playbackRate = 1; } catch { }
+      }
+      scheduleUpdate();
+    });
+  }
 
   // Lightbox elements & handlers
   const lightbox = document.getElementById("screenshotLightbox");
@@ -1203,6 +1302,18 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
   lightbox?.addEventListener("click", (e) => {
     if (e.target === lightbox) closeLightbox();
   });
+
+  // Lightbox stage hover pan-zoom
+  const lbStage = document.querySelector(".lightbox-stage");
+  if (lbStage && lbImg && HAS_FINE_POINTER) {
+    lbStage.addEventListener("pointermove", (e) => {
+      const r = lbStage.getBoundingClientRect();
+      const px = Math.max(0, Math.min(100, ((e.clientX - r.left) / r.width) * 100));
+      const py = Math.max(0, Math.min(100, ((e.clientY - r.top) / r.height) * 100));
+      lbImg.style.setProperty("--lbx", `${px.toFixed(1)}%`);
+      lbImg.style.setProperty("--lby", `${py.toFixed(1)}%`);
+    });
+  }
   document.addEventListener("keydown", (e) => {
     if (!lightbox || lightbox.hidden) return;
     if (e.key === "Escape") closeLightbox();
@@ -1275,4 +1386,51 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
       });
     }, 1000);
   }, { once: true });
+})();
+
+/* ========================================================================
+   7. SCROLL PROGRESS TELEMETRY, VOLUMETRIC RAYS & STAGGERED REVEAL
+   ======================================================================== */
+(function initSiteMotionSuite() {
+  const progressBar = document.getElementById("scrollProgress");
+  if (progressBar) {
+    const syncProgress = () => {
+      const doc = document.documentElement;
+      const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+      const ratio = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+      progressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+    };
+    window.addEventListener("scroll", syncProgress, { passive: true });
+    window.addEventListener("resize", syncProgress, { passive: true });
+    syncProgress();
+  }
+
+  // Subtle Volumetric LightRays Parallax aligned with pointer
+  const lightRays = document.getElementById("lightRays");
+  if (lightRays && HAS_FINE_POINTER && !REDUCED_MOTION) {
+    window.addEventListener("pointermove", (e) => {
+      const nx = (e.clientX / window.innerWidth - 0.5) * 16;
+      const ny = (e.clientY / window.innerHeight - 0.5) * 8;
+      lightRays.style.marginLeft = `${nx.toFixed(1)}px`;
+      lightRays.style.marginTop = `${ny.toFixed(1)}px`;
+    }, { passive: true });
+  }
+
+  // Staggered spring entrance for grid cards & pipeline steps
+  const staggerGroups = [".bento-grid .bento-card", ".download-grid .download-card", ".pipeline-track .pipe-step", ".stats-strip .stat-box"];
+  const staggerObs = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("in-view");
+      staggerObs.unobserve(entry.target);
+    });
+  }, { threshold: 0.14 });
+
+  staggerGroups.forEach((selector) => {
+    document.querySelectorAll(selector).forEach((el, idx) => {
+      el.classList.add("stagger-item");
+      el.style.transitionDelay = `${Math.min(idx * 65, 390)}ms`;
+      staggerObs.observe(el);
+    });
+  });
 })();
