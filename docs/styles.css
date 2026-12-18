@@ -1921,6 +1921,42 @@ p code {
   color: var(--text-muted);
 }
 
+.footer-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 20px;
+}
+
+.footer-views-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+  color: var(--text-secondary);
+  font-size: 0.73rem;
+  letter-spacing: 0.05em;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+}
+
+.footer-views-pill svg {
+  color: var(--cyan);
+  flex-shrink: 0;
+}
+
+.views-label {
+  color: var(--text-muted);
+}
+
+.views-num {
+  color: var(--cyan);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
 .footer-links {
   display: flex;
   flex-wrap: wrap;

@@ -1467,3 +1467,78 @@ const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").mat
     });
   });
 })();
+
+/* ========================================================================
+   8. GLOBAL WEBSITE VISITOR COUNTER (Abacus JSON API + Live Footer Pill)
+   ======================================================================== */
+(function initSiteVisitorCounter() {
+  const countEl = document.getElementById("siteViewCount");
+  if (!countEl) return;
+
+  const NS = "debsankhasubhra91-wq.hackingcube";
+  const KEY = "visits";
+  const SESSION_KEY = "hc_view_counted_v1";
+  const CACHE_KEY = "hc_view_cache_v1";
+
+  const isLocal = ["localhost", "127.0.0.1", "", "::1"].includes(window.location.hostname) ||
+                  window.location.protocol === "file:";
+
+  let alreadyCounted = false;
+  try {
+    alreadyCounted = sessionStorage.getItem(SESSION_KEY) === "1";
+  } catch { }
+
+  // Read cached global value while fetching fresh data
+  try {
+    const cached = Number(localStorage.getItem(CACHE_KEY));
+    if (Number.isFinite(cached) && cached > 0) {
+      countEl.textContent = cached.toLocaleString();
+    }
+  } catch { }
+
+  const endpoint = (!isLocal && !alreadyCounted)
+    ? `https://abacus.jasoncameron.dev/hit/${NS}/${KEY}`
+    : `https://abacus.jasoncameron.dev/get/${NS}/${KEY}`;
+
+  function animateValue(target) {
+    const cleanTarget = Math.max(0, Math.round(target));
+    const formatted = cleanTarget.toLocaleString();
+    if (REDUCED_MOTION) {
+      countEl.textContent = formatted;
+      return;
+    }
+    const startVal = Math.max(0, cleanTarget - Math.min(25, cleanTarget));
+    const dur = 520;
+    const t0 = performance.now();
+    function step(now) {
+      const p = Math.min(1, (now - t0) / dur);
+      const eased = 1 - Math.pow(1 - p, 3);
+      const cur = Math.round(startVal + (cleanTarget - startVal) * eased);
+      countEl.textContent = cur.toLocaleString();
+      if (p < 1) requestAnimationFrame(step);
+      else countEl.textContent = formatted;
+    }
+    requestAnimationFrame(step);
+  }
+
+  const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), 5000) : null;
+
+  fetch(endpoint, ctrl ? { signal: ctrl.signal } : undefined)
+    .then((res) => (res.ok ? res.json() : Promise.reject(new Error(`HTTP ${res.status}`))))
+    .then((data) => {
+      if (timer) clearTimeout(timer);
+      const val = Number(data?.value);
+      if (!Number.isFinite(val)) return;
+
+      if (!isLocal && !alreadyCounted) {
+        try { sessionStorage.setItem(SESSION_KEY, "1"); } catch { }
+      }
+      try { localStorage.setItem(CACHE_KEY, String(val)); } catch { }
+      animateValue(val);
+    })
+    .catch(() => {
+      if (timer) clearTimeout(timer);
+      // Fallback safely: if no cached value yet, keep "--" rather than showing a fake count
+    });
+})();
