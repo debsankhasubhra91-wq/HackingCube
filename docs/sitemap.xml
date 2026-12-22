@@ -1,9 +1,42 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://debsankhasubhra91-wq.github.io/HackingCube/</loc>
-    <lastmod>2026-12-13</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://debsankhasubhra91-wq.github.io/HackingCube/assets/screenshots/dark-1.png</image:loc>
+      <image:title>HackingCube 5.0 Dashboard — Full Scan &amp; Cyber Sectors</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://debsankhasubhra91-wq.github.io/HackingCube/assets/screenshots/dark-2.png</image:loc>
+      <image:title>HackingCube 5.0 Vulnerability Findings Investigator</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://debsankhasubhra91-wq.github.io/HackingCube/assets/screenshots/dark-3.png</image:loc>
+      <image:title>HackingCube 5.0 Payload Repeater</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://debsankhasubhra91-wq.github.io/HackingCube/assets/screenshots/dark-4.png</image:loc>
+      <image:title>HackingCube 5.0 Automated Intruder &amp; Parameter Fuzzer</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://debsankhasubhra91-wq.github.io/HackingCube/assets/screenshots/dark-5.png</image:loc>
+      <image:title>HackingCube 5.0 Intercepting HTTPS MITM Proxy</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://debsankhasubhra91-wq.github.io/HackingCube/assets/screenshots/dark-6.png</image:loc>
+      <image:title>HackingCube 5.0 CIDR Infrastructure &amp; Subnet Auditor</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://debsankhasubhra91-wq.github.io/HackingCube/assets/screenshots/dark-7.png</image:loc>
+      <image:title>HackingCube 5.0 Regulatory Compliance Audit</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://debsankhasubhra91-wq.github.io/HackingCube/assets/screenshots/dark-8.png</image:loc>
+      <image:title>HackingCube 5.0 Global Scanner Configuration</image:title>
+    </image:image>
   </url>
 </urlset>

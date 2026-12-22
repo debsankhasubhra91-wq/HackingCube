@@ -1,6 +1,10 @@
 # HackingCube 5.0 (Hacking Cube)
 
-**Official Website & Downloads:** https://debsankhasubhra91-wq.github.io/HackingCube/
+**[Visit HackingCube Official Website & Live Demo ->](https://debsankhasubhra91-wq.github.io/HackingCube/)**
+
+[![HackingCube 5.0 Dashboard Screenshot](docs/assets/screenshots/dark-1.png)](https://debsankhasubhra91-wq.github.io/HackingCube/)
+
+> Browse all Dark & Light Mode screenshots, interactive workbench previews, SHA-256 verification checksums, and free Windows & Linux downloads on the **[HackingCube Official Website](https://debsankhasubhra91-wq.github.io/HackingCube/)**.
 
 **Standalone Cybersecurity, Web DAST & Penetration Testing Workbench** for **Windows (Desktop WPF + CLI)** and **Linux (Desktop Avalonia GUI + Self-Contained x64 CLI)**.
 
@@ -55,9 +59,9 @@ dotnet publish linux_cli/linux_cli.csproj -c Release -r linux-x64 --self-contain
 
 ---
 
-## Deploying the Website on GitHub Pages
+## Official Website, Screenshots & Support
 
-1. Edit `SITE_CONFIG` at the top of `docs/app.js` with your GitHub username, repo name, and optional donation links (and optionally uncomment `.github/FUNDING.yml`).
-2. Push this repository to GitHub (`HackingCube_5.0.exe` and `HackingCube_5.0_linux` stay out of Git via `.gitignore`).
-3. Create a GitHub **Release** tagged `v5.0.0` and upload `HackingCube_5.0.exe` and `linux_cli/HackingCube_5.0_linux`.
-4. Go to **Settings -> Pages -> Build and deployment -> Deploy from a branch**, select **`main`** and folder **`/docs`**, and save.
+- **Official Website:** [HackingCube Official Website](https://debsankhasubhra91-wq.github.io/HackingCube/)
+- **Releases & Checksums:** [GitHub Releases v5.0.0](https://github.com/debsankhasubhra91-wq/HackingCube/releases/tag/v5.0.0)
+- **License:** [MIT License](LICENSE)
+- **Support:** `debsankhasubhra91@gmail.com`
