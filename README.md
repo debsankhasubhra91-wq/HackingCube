@@ -8,7 +8,7 @@
 
 **Standalone Cybersecurity, Web DAST & Penetration Testing Workbench** for **Windows (Desktop WPF + CLI)** and **Linux (Desktop Avalonia GUI + Self-Contained x64 CLI)**.
 
-Built on **.NET 8** by **Sankha Subhra Deb** (Department of Computer Applications, ICFAI University Tripura).
+Built on **.NET 10 LTS** (self-contained — no `.NET` install required on Windows or Linux) by **Sankha Subhra Deb** (Department of Computer Applications, ICFAI University Tripura).
 
 > **Authorized Use Only:** HackingCube 5.0 is designed for authorized penetration testing, DevSecOps security audits, defensive hardening, and educational research on systems you own or have explicit written permission to test.
 
@@ -30,9 +30,9 @@ Download pre-built binaries from **GitHub Releases** (never paywalled):
 
 | Platform | Binary | Size | SHA-256 |
 | --- | --- | --- | --- |
-| Windows x64 (GUI + CLI) | `HackingCube_5.0.exe` | 24,753,422 bytes | `4098EDE7E1DBD3D9F7263E69A24759CA32ECB4A96128B44980921B64A613140B` |
-| Linux x64 (Desktop GUI + CLI) | `HackingCube_5.0_linux_gui` | 96,242,873 bytes | `E756B586FAB3370447C18837B3508A361945390429344CA6367A0FBBCDF814D0` |
-| Linux x64 (Headless CLI) | `HackingCube_5.0_linux` | 74,437,200 bytes | `321D18D2482E3725B0E123DCFBF15D96E839600A17064A2E9A3B96F99896F496` |
+| Windows x64 (GUI + CLI, self-contained) | `HackingCube_5.0.exe` | 70,112,993 bytes | `6D973FE0899B1E855AFA502A518285F6CD153654B4548104793A74AC54B2F416` |
+| Linux x64 (Desktop GUI + CLI, self-contained) | `HackingCube_5.0_linux_gui` | 103,036,904 bytes | `56AE41CDF404F0409A99B7A588DEDAF0788AFDE828BA6EF70B2C43ACB76CCDBB` |
+| Linux x64 (Headless CLI, self-contained) | `HackingCube_5.0_linux` | 81,314,297 bytes | `39C66C8DAB9561A6D1F7F1B68AB735E37E973B2C680500F12AA566532B933DA4` |
 
 ### Linux Quick Start
 ```bash
@@ -47,8 +47,8 @@ chmod +x HackingCube_5.0_linux
 
 ### Build From Source
 ```bash
-# Windows GUI + CLI (.NET 8 SDK on Windows)
-dotnet publish desktop_csharp/desktop_csharp.csproj -c Release -r win-x64 --self-contained false /p:PublishSingleFile=true
+# Windows GUI + CLI (.NET 10 LTS SDK on Windows — self-contained single-file)
+dotnet publish desktop_csharp/desktop_csharp.csproj -c Release -r win-x64 --self-contained true /p:PublishSingleFile=true /p:IncludeNativeLibrariesForSelfExtract=true /p:EnableCompressionInSingleFile=true
 
 # Linux x64 Desktop GUI + CLI (Avalonia UI)
 dotnet publish linux_app/linux_app.csproj -c Release -r linux-x64 --self-contained true /p:PublishSingleFile=true /p:IncludeNativeLibrariesForSelfExtract=true
