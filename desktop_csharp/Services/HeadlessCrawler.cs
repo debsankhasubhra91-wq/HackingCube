@@ -160,7 +160,7 @@ namespace desktop_csharp.Services
             if (!_domXssHooked)
             {
                 var hookTcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-                _dispatcher.Invoke(async () =>
+                _ = _dispatcher.Invoke(async () =>
                 {
                     try
                     {

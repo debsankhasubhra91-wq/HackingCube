@@ -365,7 +365,7 @@ namespace desktop_csharp.Pages
                             System.Security.Cryptography.X509Certificates.StoreLocation.CurrentUser);
                         store.Open(System.Security.Cryptography.X509Certificates.OpenFlags.ReadWrite);
 
-                        var caCert = new System.Security.Cryptography.X509Certificates.X509Certificate2(
+                        var caCert = System.Security.Cryptography.X509Certificates.X509CertificateLoader.LoadCertificateFromFile(
                             SslCertificateService.CaCrtPath);
                         store.Add(caCert);
                         store.Close();

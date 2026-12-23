@@ -30,9 +30,9 @@ Download pre-built binaries from **GitHub Releases** (never paywalled):
 
 | Platform | Binary | Size | SHA-256 |
 | --- | --- | --- | --- |
-| Windows x64 (GUI + CLI, self-contained) | `HackingCube_5.0.exe` | 70,112,993 bytes | `6D973FE0899B1E855AFA502A518285F6CD153654B4548104793A74AC54B2F416` |
-| Linux x64 (Desktop GUI + CLI, self-contained) | `HackingCube_5.0_linux_gui` | 103,036,904 bytes | `56AE41CDF404F0409A99B7A588DEDAF0788AFDE828BA6EF70B2C43ACB76CCDBB` |
-| Linux x64 (Headless CLI, self-contained) | `HackingCube_5.0_linux` | 81,314,297 bytes | `39C66C8DAB9561A6D1F7F1B68AB735E37E973B2C680500F12AA566532B933DA4` |
+| Windows x64 (GUI + CLI, self-contained) | `HackingCube_5.0.exe` | 70,113,009 bytes | `588DE8B7D08356CC70AD845C189008D56BD0B8DBB318E8729046996AA788E378` |
+| Linux x64 (Desktop GUI + CLI, self-contained) | `HackingCube_5.0_linux_gui` | 103,064,083 bytes | `393998260E77438C30986BB138E09DBAB09ECABD86D03E3DD0A968E0345AEAAB` |
+| Linux x64 (Headless CLI, self-contained) | `HackingCube_5.0_linux` | 81,314,297 bytes | `1055EDB9A8D417D94A587F8578CF505DED05C9615836F9F56E232279E82D2597` |
 
 ### Linux Quick Start
 ```bash

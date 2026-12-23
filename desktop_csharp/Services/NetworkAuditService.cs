@@ -64,8 +64,10 @@ namespace desktop_csharp.Services
                 report.Protocol = ssl.SslProtocol.ToString();
                 report.SupportsTls13 = ssl.SslProtocol == System.Security.Authentication.SslProtocols.Tls13;
 
+#pragma warning disable SYSLIB0039 // Intentional: detect servers negotiating deprecated TLS 1.0/1.1
                 if (ssl.SslProtocol == System.Security.Authentication.SslProtocols.Tls11 ||
                     ssl.SslProtocol == System.Security.Authentication.SslProtocols.Tls)
+#pragma warning restore SYSLIB0039
                     report.Warnings.Add($"Outdated TLS version in use: {ssl.SslProtocol} - upgrade to TLS 1.3");
 
                 // Check HSTS from HTTP response

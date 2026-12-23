@@ -43,7 +43,7 @@ namespace desktop_csharp.Services
                         var caFlags = OperatingSystem.IsWindows()
                             ? (X509KeyStorageFlags.Exportable | X509KeyStorageFlags.PersistKeySet)
                             : X509KeyStorageFlags.Exportable;
-                        _caCert = new X509Certificate2(CaPfxPath, "hkcube", caFlags);
+                        _caCert = X509CertificateLoader.LoadPkcs12FromFile(CaPfxPath, "hkcube", caFlags);
                         return;
                     }
                     catch { /* regenerate if corrupt */ }
@@ -125,7 +125,7 @@ namespace desktop_csharp.Services
                 var hostFlags = OperatingSystem.IsWindows()
                     ? (X509KeyStorageFlags.Exportable | X509KeyStorageFlags.UserKeySet)
                     : X509KeyStorageFlags.Exportable;
-                return new X509Certificate2(pfx, "", hostFlags);
+                return X509CertificateLoader.LoadPkcs12(pfx, "", hostFlags);
             });
         }
     }
